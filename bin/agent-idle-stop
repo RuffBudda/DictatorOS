@@ -1,0 +1,104 @@
+#!/bin/bash
+# Stops test servers and Docker containers after 2 hours without activity.
+# Run every 10 minutes by agent-idle-stop.timer (installed by install.sh).
+#
+# Activity is any of these since the last run:
+#   - the pointer moved, or the active window changed, while the screen is unlocked
+#   - an AI agent wrote to its session history (Claude, Codex, Grok, OpenCode)
+# After IDLE_LIMIT seconds with none of them, it stops:
+#   - every running Docker container (docker stop; data and volumes stay)
+#   - every process of yours that listens on a TCP port and was started in a
+#     project folder (dev servers, previews, test servers)
+# It never touches T3 Code, its tunnel, or apps started outside project folders.
+#
+# To keep something running, put one regular expression per line in
+# ~/.config/agent-idle-stop/keep. A line is matched against container names and
+# against process command lines.
+#   agent-idle-stop --dry-run   show what it would stop now, and stop nothing
+#   agent-idle-stop --now       stop now, without waiting for the idle limit
+IDLE_LIMIT=${IDLE_LIMIT:-7200}
+STATE="${XDG_STATE_HOME:-$HOME/.local/state}/agent-idle-stop"
+KEEP="${XDG_CONFIG_HOME:-$HOME/.config}/agent-idle-stop/keep"
+PROJECT_DIRS=("$HOME/Projects" "$HOME/.t3/projects" "$HOME/.t3/worktrees" "$HOME/.t3/scratch"
+              "$HOME/Documents" "$HOME/Work" /tmp)
+AGENT_DIRS=("$HOME/.claude/projects" "$HOME/.codex/sessions" "$HOME/.grok/sessions"
+            "$HOME/.local/share/opencode")
+mode=${1:-}
+mkdir -p "$STATE"
+now=$(date +%s)
+
+kept() {  # kept <text>: true when a line of the keep file matches
+  [[ -f $KEEP ]] || return 1
+  local pattern
+  while IFS= read -r pattern; do
+    [[ -z $pattern || $pattern == \#* ]] && continue
+    [[ $1 =~ $pattern ]] && return 0
+  done <"$KEEP"
+  return 1
+}
+
+# ── Activity ──────────────────────────────────────────────────────────────
+active=0
+if [[ ! -f $STATE/last-activity ]]; then active=1; fi          # first run starts the clock
+if command -v hyprctl >/dev/null && [[ $(omarchy-shell lock status 2>/dev/null | jq -r .locked 2>/dev/null) != true ]]; then
+  seen="$(hyprctl cursorpos 2>/dev/null) $(hyprctl activewindow -j 2>/dev/null | jq -r '.address // ""' 2>/dev/null)"
+  [[ -n ${seen// /} && $seen != "$(cat "$STATE/seen" 2>/dev/null)" ]] && active=1
+  printf '%s' "$seen" >"$STATE/seen"
+fi
+if [[ -f $STATE/last-run ]]; then
+  for dir in "${AGENT_DIRS[@]}"; do
+    # Transcripts and tool output only: the agents' databases change in the
+    # background (T3 Code asks each provider for its status every few minutes).
+    [[ -d $dir && -n $(find "$dir" -type f \( -name '*.jsonl' -o -path '*/tool-output/*' -o -path '*/snapshot/*' \) \
+        -newer "$STATE/last-run" -print -quit 2>/dev/null) ]] && { active=1; break; }
+  done
+fi
+touch "$STATE/last-run"
+(( active )) && echo "$now" >"$STATE/last-activity"
+idle=$(( now - $(cat "$STATE/last-activity" 2>/dev/null || echo "$now") ))
+
+if [[ $mode != --dry-run && $mode != --now ]] && (( idle < IDLE_LIMIT )); then exit 0; fi
+
+# ── What to stop ──────────────────────────────────────────────────────────
+containers=()
+if command -v docker >/dev/null; then
+  while read -r id name; do
+    [[ -n $id ]] || continue
+    kept "$name" || containers+=("$id:$name")
+  done < <(docker ps --format '{{.ID}} {{.Names}}' 2>/dev/null)
+fi
+
+servers=()
+while read -r pid; do
+  [[ -n $pid && -d /proc/$pid && $(stat -c %u "/proc/$pid" 2>/dev/null) == "$UID" ]] || continue
+  cwd=$(readlink "/proc/$pid/cwd" 2>/dev/null) exe=$(readlink "/proc/$pid/exe" 2>/dev/null)
+  cmd=$(tr '\0' ' ' <"/proc/$pid/cmdline" 2>/dev/null)
+  [[ $exe == "$HOME/.t3/tools/"* || $(cat "/proc/$pid/comm" 2>/dev/null) == t3code ]] && continue
+  in_project=0
+  for dir in "${PROJECT_DIRS[@]}"; do [[ $cwd == "$dir" || $cwd == "$dir"/* ]] && in_project=1; done
+  (( in_project )) || continue
+  kept "$cmd" || servers+=("$pid:${cmd:0:90}")
+done < <(ss -tlnpH 2>/dev/null | grep -o 'pid=[0-9]*' | cut -d= -f2 | sort -u)
+
+if [[ $mode == --dry-run ]]; then
+  echo "idle for $((idle / 60)) min (limit $((IDLE_LIMIT / 60)) min)"
+  printf 'would stop container: %s\n' "${containers[@]#*:}"
+  printf 'would stop server:    %s\n' "${servers[@]}"
+  exit 0
+fi
+(( ${#containers[@]} + ${#servers[@]} )) || exit 0
+
+for c in "${containers[@]}"; do docker stop -t 20 "${c%%:*}" >/dev/null 2>&1; done
+for s in "${servers[@]}"; do kill "${s%%:*}" 2>/dev/null; done
+sleep 5
+for s in "${servers[@]}"; do kill -0 "${s%%:*}" 2>/dev/null && kill -9 "${s%%:*}" 2>/dev/null; done
+
+{
+  echo "$(date '+%F %T') idle $((idle / 60)) min: stopped ${#containers[@]} container(s), ${#servers[@]} server(s)"
+  printf '  container %s\n' "${containers[@]#*:}"
+  printf '  server    %s\n' "${servers[@]}"
+} >>"$STATE/log"
+command -v omarchy-notification-send >/dev/null && omarchy-notification-send -g 󰓛 \
+  "Idle for 2 hours: test servers stopped" \
+  "${#containers[@]} container(s), ${#servers[@]} server(s). Log: ~/.local/state/agent-idle-stop/log" 2>/dev/null
+exit 0

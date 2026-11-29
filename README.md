@@ -478,6 +478,24 @@ The skills are copies, because Claude renames its sync folders. To get a new ver
 skill, delete its folder in `~/.agents/skills` and run `install.sh` again. The repository
 does not contain the skills. They come from your account.
 
+### Idle clean-up
+
+AI agents start test servers and Docker containers, and they do not always stop them.
+`bin/agent-idle-stop` runs every 10 minutes (a systemd user timer from `install.sh`). After
+2 hours without activity, it stops:
+
+- All Docker containers that run. The data and the volumes stay.
+- All your processes that listen on a port and that started in a project folder.
+
+Activity is a pointer movement or a change of window while the screen is unlocked, or an
+agent that writes to its session history. The script does not stop T3 Code or its tunnel.
+
+- To see what it would stop, run `~/dotfiles/bin/agent-idle-stop --dry-run`.
+- To stop these things immediately, run `~/dotfiles/bin/agent-idle-stop --now`.
+- To keep a container or a server, add a line to `~/.config/agent-idle-stop/keep`. Each line
+  is a regular expression for a container name or a command line.
+- The log is `~/.local/state/agent-idle-stop/log`.
+
 ### Desktop widgets
 
 The widgets are on the wallpaper layer, behind the windows. You see them on an empty desktop

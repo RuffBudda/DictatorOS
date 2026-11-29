@@ -156,6 +156,32 @@ for agent_dir in ~/.codex ~/.cursor ~/.config/opencode ~/.gemini; do
   done
 done
 
+# ── Idle clean-up: stop test servers and Docker after 2 hours without activity ──
+# bin/agent-idle-stop runs every 10 minutes. To keep something running, add a
+# line to ~/.config/agent-idle-stop/keep (see the script).
+UNITS=~/.config/systemd/user
+mkdir -p "$UNITS"
+cat >"$UNITS/agent-idle-stop.service" <<UNIT
+[Unit]
+Description=Stop test servers and Docker containers after 2 hours without activity
+
+[Service]
+Type=oneshot
+ExecStart=$DOT/bin/agent-idle-stop
+UNIT
+cat >"$UNITS/agent-idle-stop.timer" <<'UNIT'
+[Unit]
+Description=Check every 10 minutes for idle test servers and containers
+
+[Timer]
+OnBootSec=10min
+OnUnitActiveSec=10min
+
+[Install]
+WantedBy=timers.target
+UNIT
+systemctl --user daemon-reload 2>/dev/null && systemctl --user enable --now agent-idle-stop.timer >/dev/null 2>&1 || true
+
 # ── Chromium: tabs on the left + black search-only new tab page ──
 # (Colours come from the Red theme's chromium.theme; policies from system/install.sh.)
 FLAGS=~/.config/chromium-flags.conf
