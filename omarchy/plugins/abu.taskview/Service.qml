@@ -53,9 +53,13 @@ Item {
       const slot = root.slotOf(workspace.id)
       groups[slot - 1].push({ window: window, address: window.address, monitor: monitor.name, slot: slot })
     }
-    return groups.flatMap(function(group) {
-      return group.sort(function(a, b) { return screenNames.indexOf(a.monitor) - screenNames.indexOf(b.monitor) })
-    })
+    // (No Array.flatMap in this QML engine.)
+    let all = []
+    for (const group of groups) {
+      group.sort(function(a, b) { return screenNames.indexOf(a.monitor) - screenNames.indexOf(b.monitor) })
+      all = all.concat(group)
+    }
+    return all
   }
 
   function desktopsFor(monitorName: string, currentSlot: int): var {
