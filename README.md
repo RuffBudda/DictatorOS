@@ -237,7 +237,8 @@ Then do these steps:
 
 **`apps.sh`** (asks for your sudo password):
 
-- **Adds** Claude Desktop, Obsidian, fwupd and Stremio (from the AUR).
+- **Adds** Claude Desktop, fwupd and Stremio (from the AUR). It does not add Obsidian. The
+  Obsidian features in this repository apply only if you install Obsidian yourself.
 - **Adds fonts**: Office fonts with the same metrics. These are Carlito for Calibri, Caladea
   for Cambria, and Liberation and Croscore for Arial, Times New Roman and Courier New. About 35
   common font families from the Arch repositories. About 30 more Google Fonts (Poppins,
@@ -319,7 +320,8 @@ full list, run `omarchy menu keybindings --print`.
 - **No workspace layout modes**. Omarchy can change a workspace to a scrolling or a floating
   layout. This function is off. A click on the current workspace in the bar does nothing
   (`abu.workspaces`), and Super+Alt+L has no function (`hypr/bindings.lua`). Super+L locks
-  the screen.
+  the screen. The menu does not show Appearance > Workspace Layout
+  (`omarchy/extensions/omarchy-menu.jsonc`).
 - **No focus stealing**. An app that asks for attention does not move you to its workspace
   (`focus_on_activate = false`). An example is a terminal that completes a task.
 - **Windows stay with the app that started them** (`hypr/contain.lua`).

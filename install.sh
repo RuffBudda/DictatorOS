@@ -32,6 +32,7 @@ link icons/hicolor/256x256/apps/nodeterm.png    ~/.local/share/icons/hicolor/256
 link icons/hicolor/256x256/apps/opencode.png    ~/.local/share/icons/hicolor/256x256/apps/opencode.png
 link hypr/xdph.conf                            ~/.config/hypr/xdph.conf
 link omarchy/shell.json                        ~/.config/omarchy/shell.json
+link omarchy/extensions/omarchy-menu.jsonc      ~/.config/omarchy/extensions/omarchy-menu.jsonc
 link omarchy/branding/about.txt                ~/.config/omarchy/branding/about.txt
 link omarchy/branding/screensaver.txt          ~/.config/omarchy/branding/screensaver.txt
 link omarchy/hooks/theme-set.d/black-background ~/.config/omarchy/hooks/theme-set.d/black-background
