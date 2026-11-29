@@ -39,6 +39,7 @@ link omarchy/hooks/theme-set.d/black-background ~/.config/omarchy/hooks/theme-se
 link omarchy/hooks/post-update.d/dotfiles-check.hook ~/.config/omarchy/hooks/post-update.d/dotfiles-check.hook
 link omarchy/plugins/abu.notifications         ~/.config/omarchy/plugins/abu.notifications
 link omarchy/plugins/abu.alttab              ~/.config/omarchy/plugins/abu.alttab
+link omarchy/plugins/abu.taskview            ~/.config/omarchy/plugins/abu.taskview
 link omarchy/plugins/abu.lock                ~/.config/omarchy/plugins/abu.lock
 link omarchy/plugins/abu.bar                 ~/.config/omarchy/plugins/abu.bar
 link omarchy/plugins/abu.monitor             ~/.config/omarchy/plugins/abu.monitor

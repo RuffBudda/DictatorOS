@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "abu.taskview",
+  "name": "Task View",
+  "version": "1.0.0",
+  "author": "abu",
+  "description": "Overview of desktops and their windows across displays",
+  "kinds": ["service"],
+  "keepLoaded": true,
+  "entryPoints": { "service": "Service.qml" }
+}

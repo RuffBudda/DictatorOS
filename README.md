@@ -111,8 +111,8 @@
 
 - **Windows shortcuts**: An Alt+Tab switcher with live thumbnails. Win+P opens the project
   menu. Win+D shows the desktop, Win+E opens files and Win+L locks the screen.
-  Ctrl+Shift+Esc opens the Task Manager. Win+Shift+S takes a screenshot. Win+V shows the
-  clipboard history. Win+Shift+C picks a colour from the screen.
+  Ctrl+Shift+Esc opens the Task Manager. Win+Shift+S takes a screenshot. Win+Tab opens
+  the Task View. Win+V shows the clipboard history. Win+Shift+C picks a colour from the screen.
 - **One desktop on all monitors**: Super+1…0 changes the desktop on all screens at the same
   time. When you disconnect or connect a monitor, the windows stay on their desktops.
 - **Tiling only**: No window floats above your work. Installer terminals, btop and Steam
@@ -292,7 +292,7 @@ full list, run `omarchy menu keybindings --print`.
 | **Alt+Tab** / Alt+Shift+Tab | Show a switcher with thumbnails of the windows on the current desktop (all screens). Hold Alt, push Tab, then release Alt to change the window. Esc cancels. |
 | **Super+1…0** | Change the desktop (all screens change at the same time) |
 | **Super+Shift+1…0** | Move the window to that desktop (on the same screen) |
-| **Super+Tab** | Go to the next desktop that has windows |
+| **Super+Tab** | Task View: show all desktops with thumbnails of their windows. Click a window or a desktop to go there. Arrows and Enter also work. 1…0 goes to that desktop. Esc closes. |
 | **Super+Shift+N** | Move the window to the first empty desktop |
 | **Super+D** | Show the desktop (hide all windows on all screens). Push again to show the windows. |
 | **Super+Left / Right** | A single window: move it to the left or right half (it continues to tile). With other windows: move it left or right. At the edge of the screen: move it to the next or previous screen. |

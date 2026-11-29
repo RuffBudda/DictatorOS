@@ -224,6 +224,12 @@ o.bind("SUPER + E", "File manager", { omarchy = "nautilus" })
 hl.unbind("SUPER + V")
 o.bind("SUPER + V", "Clipboard history", { panel = "omarchy.clipboard" })
 
+-- ── Task View (Windows: Win+Tab) ────────────────────────────────────────
+-- Was: Next workspace. Now: every desktop with thumbnails of its windows.
+-- Click or arrows + Enter to go; 1-0 jumps to a desktop; Esc closes.
+-- Panel: ~/dotfiles/omarchy/plugins/abu.taskview
+o.rebind("SUPER + TAB", "Task View", "omarchy-shell -q taskview toggle")
+
 -- ── Colour picker (Windows PowerToys: Win+Shift+C) ──────────────────────
 -- Click a pixel: HEX goes to the clipboard; a notification shows HEX, RGB, HSL.
 hl.unbind("SUPER + SHIFT + C")
