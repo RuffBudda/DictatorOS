@@ -124,6 +124,20 @@ update-desktop-database ~/.local/share/applications &>/dev/null || true
 [[ -d ~/Work/rmdesk ]] || { mkdir -p ~/Work && git clone -q https://github.com/RuffBudda/rmdesk.git ~/Work/rmdesk; }
 [[ -x ~/.local/share/rmdesk/venv/bin/python ]] || ~/Work/rmdesk/scripts/setup-venv.sh
 
+# ── Omakit (audit and revert Omarchy customisations), built from source ──
+# A new third-party project, so it stays on the commit that was read and tested
+# (v0.1.0). Its build tools (cmake, Qt 6) are part of stock Omarchy.
+OMAKIT_REF=80dddcc5668504c4eeb20db3885215e28814ba36
+if ! command -v omakit >/dev/null; then
+  [[ -d ~/Projects/omakit ]] || { mkdir -p ~/Projects && git clone -q https://github.com/MattyGPT/omakit.git ~/Projects/omakit; }
+  if git -C ~/Projects/omakit checkout -q "$OMAKIT_REF" && ~/Projects/omakit/bin/build >/dev/null \
+     && cmake --install ~/Projects/omakit/build --prefix ~/.local >/dev/null; then
+    echo "Omakit installed (run ~/dotfiles/install.sh to give its skill to the agents)"
+  else
+    echo "Omakit: build failed; see ~/Projects/omakit"
+  fi
+fi
+
 # ── Agent desktops: ydotool daemon (needs /dev/uinput, see system/install.sh 6d) ──
 systemctl --user enable --now ydotool.service >/dev/null 2>&1 \
   || echo "ydotool: not started; run sudo ~/dotfiles/system/install.sh, then re-run this script"

@@ -105,6 +105,54 @@ if os.path.isdir(os.path.dirname(p)):
 PY5
 fi
 
+# ── Project folders: every code repository lives in ~/Projects ──
+# T3 Code always creates new projects in ~/.t3/projects and has no setting for
+# it, so that path becomes a link to ~/Projects.
+mkdir -p ~/Projects
+if [[ -d ~/.t3 && ! -L ~/.t3/projects ]]; then
+  if [[ ! -e ~/.t3/projects ]] || rmdir ~/.t3/projects 2>/dev/null; then
+    ln -s ~/Projects ~/.t3/projects && echo "T3 Code: new projects go to ~/Projects"
+  else
+    echo "T3 Code: ~/.t3/projects is not empty; move its folders to ~/Projects, then re-run"
+  fi
+fi
+
+# ── Agent skills: one shared folder (~/.agents/skills) for every coding agent ──
+# Claude Code gets its skills from the Claude account sync. The other agents
+# (Codex, Cursor, OpenCode, Gemini, Grok) do not, so the portable ones are copied
+# to ~/.agents/skills and linked into each agent's own folder. They are copies,
+# because the sync folders are renamed on every sync; to refresh one, delete
+# its folder in ~/.agents/skills and re-run this script.
+SKILLS=~/.agents/skills
+mkdir -p "$SKILLS"
+# Not shared: skills that need Claude's own apps and tools, and using-superpowers,
+# which makes an agent check for skills on every turn instead of doing its task.
+SKILLS_SKIP=" built-in-browser chrome-browser computer-use docs google-workspace import-memory"
+SKILLS_SKIP+=" morning deep-research using-superpowers diagnosing-superpowers "
+share_skills() {  # share_skills <folder that holds skill folders>
+  local dir name
+  for dir in "$1"/*/; do
+    name=$(basename "$dir")
+    [[ -f $dir/SKILL.md && $SKILLS_SKIP != *" $name "* && ! -e $SKILLS/$name ]] || continue
+    cp -r "$dir" "$SKILLS/$name" && echo "agent skill: $name"
+  done
+}
+sync=$(ls -dt ~/.claude/skills/synced/*/ 2>/dev/null | head -1)          # newest account sync
+[[ -n $sync ]] && share_skills "${sync%/}"
+sp=$(ls -dt ~/.claude/plugins/synced/*/*/skills/brainstorming 2>/dev/null | head -1)  # Superpowers plugin
+[[ -n $sp ]] && share_skills "$(dirname "$sp")"
+if command -v omakit >/dev/null && [[ ! -e $SKILLS/omakit ]]; then omakit skill install >/dev/null; fi
+[[ -d $SKILLS/omakit && -d ~/.claude ]] && mkdir -p ~/.claude/skills && ln -sfn "$SKILLS/omakit" ~/.claude/skills/omakit
+# Grok reads ~/.agents/skills itself; the others get one link for each skill.
+for agent_dir in ~/.codex ~/.cursor ~/.config/opencode ~/.gemini; do
+  [[ -d $agent_dir ]] || continue
+  mkdir -p "$agent_dir/skills"
+  for dir in "$SKILLS"/*/; do
+    name=$(basename "$dir")
+    [[ -e $agent_dir/skills/$name || -L $agent_dir/skills/$name ]] || ln -s "$SKILLS/$name" "$agent_dir/skills/$name"
+  done
+done
+
 # ── Chromium: tabs on the left + black search-only new tab page ──
 # (Colours come from the Red theme's chromium.theme; policies from system/install.sh.)
 FLAGS=~/.config/chromium-flags.conf

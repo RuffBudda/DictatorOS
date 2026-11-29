@@ -180,6 +180,13 @@ It also changes `~/.config/chromium-flags.conf`. It sets vertical tabs and the
 `chromium/blank-newtab` new tab page, and it removes the yt-dlp extension. If Chromium is
 closed, it also sets vertical tabs in the Chromium profile.
 
+It also sets up the folders and the skills for the AI agents:
+
+- **Projects.** It makes `~/Projects`, the folder for all code repositories. T3 Code always
+  makes new projects in `~/.t3/projects`, and it has no setting for this. Thus the script
+  changes `~/.t3/projects` into a link to `~/Projects`. It does this only if the folder is empty.
+- **Agent skills.** Refer to [Agent skills](#agent-skills).
+
 **`system/install.sh`** (root access). You can do each step again with the same result:
 
 1. The Limine boot menu, red on black, with a 10 s countdown. The entries are
@@ -245,6 +252,9 @@ Then do these steps:
   - The fcitx5 core stays. Omarchy uses it for compose keys.
   - To keep one of these apps, remove it from `REMOVE_PKGS` at the top of the script.
 - **rmdesk**: Clones rmdesk to `~/Work/rmdesk` and builds its Python environment.
+- **Omakit**: Clones [Omakit](https://github.com/MattyGPT/omakit) to `~/Projects/omakit`, builds
+  it and installs it into `~/.local`. Omakit shows what is different from stock Omarchy, and it
+  can put a change back. The script uses one fixed commit (v0.1.0), because the project is new.
 - **Agent desktops**: installs sway, ydotool, grim, wtype, wl-clipboard, tesseract,
   `tesseract-data-eng`, python-gobject, at-spi2-core, Node.js and npm. Then it starts the
   ydotool user service. Refer to [Agent desktops](#agent-desktops).
@@ -442,6 +452,26 @@ FONTS. DO NOT SHOW SECRETS ON YOUR DESKTOP WHEN AN AGENT USES IT.
 
 For the tools, the settings and the limits, refer to
 [`desktop-mcp/README.md`](desktop-mcp/README.md).
+
+### Agent skills
+
+A skill is a folder with a `SKILL.md` file. It tells an agent how to do one type of task.
+Claude Code gets its skills from your Claude account. The other agents do not. Thus
+`install.sh` keeps one shared folder, `~/.agents/skills`, for all agents:
+
+- It copies the skills from the Claude account sync (`~/.claude/skills/synced`) and from the
+  Superpowers plugin into `~/.agents/skills`.
+- It adds the Omakit skill, if Omakit is installed.
+- It links each skill into `~/.codex/skills`, `~/.cursor/skills`, `~/.config/opencode/skills`
+  and `~/.gemini/skills`. Grok reads `~/.agents/skills` itself.
+- It does not copy the skills that need the Claude apps (browser, computer use, Docs, Google
+  Workspace, memory import, morning brief, deep research).
+- It does not copy `using-superpowers`. That skill makes an agent look for skills on each turn.
+  An agent that got a task from a different agent must do the task.
+
+The skills are copies, because Claude renames its sync folders. To get a new version of a
+skill, delete its folder in `~/.agents/skills` and run `install.sh` again. The repository
+does not contain the skills. They come from your account.
 
 ### Desktop widgets
 
@@ -692,7 +722,7 @@ the names of other colours. `orange` and `brown` have no bright variant.
 - **Notifications** hide after 5 s. This includes urgent notifications. The notifications stay
   in the history.
 - `apps.sh`: the app selection (fonts, removals, Claude Desktop, Stremio, fwupd, web apps,
-  rmdesk). Refer to [Install](#install).
+  rmdesk, Omakit). Refer to [Install](#install).
 - `bin/rmdesk` and its launcher: a reMarkable 2 desktop app. It is a separate project with its
   own venv.
 - `bin/block-text`: shows text in the block-letter style of the Omarchy logo.
@@ -783,8 +813,8 @@ omarchy/
 packages/            patched gnome-network-displays build
 preview/             design mock-ups
 system/              root-level tweaks (install.sh, Limine helpers, bluetooth-rtl8852bd/)
-install.sh           user-level installer
-apps.sh              app choices: fonts, removals, web apps, rmdesk, agent desktop packages
+install.sh           user-level installer (also: ~/Projects, shared agent skills)
+apps.sh              app choices: fonts, removals, web apps, rmdesk, Omakit, agent desktop packages
 ```
 
 ## Third-party plugins
