@@ -111,7 +111,8 @@
 
 - **Windows shortcuts**: An Alt+Tab switcher with live thumbnails. Win+P opens the project
   menu. Win+D shows the desktop, Win+E opens files and Win+L locks the screen.
-  Ctrl+Shift+Esc opens the Task Manager. Win+Shift+S takes a screenshot.
+  Ctrl+Shift+Esc opens the Task Manager. Win+Shift+S takes a screenshot. Win+V shows the
+  clipboard history. Win+Shift+C picks a colour from the screen.
 - **One desktop on all monitors**: Super+1…0 changes the desktop on all screens at the same
   time. When you disconnect or connect a monitor, the windows stay on their desktops.
 - **Tiling only**: No window floats above your work. Installer terminals, btop and Steam
@@ -237,7 +238,7 @@ Then do these steps:
 
 **`apps.sh`** (asks for your sudo password):
 
-- **Adds** Claude Desktop, fwupd and Stremio (from the AUR). It does not add Obsidian. The
+- **Adds** Claude Desktop, Nautilus (the file manager), fwupd and Stremio (from the AUR). It does not add Obsidian. The
   Obsidian features in this repository apply only if you install Obsidian yourself.
 - **Adds fonts**: Office fonts with the same metrics. These are Carlito for Calibri, Caladea
   for Cambria, and Liberation and Croscore for Arial, Times New Roman and Courier New. About 35
@@ -247,7 +248,7 @@ Then do these steps:
   Basecamp, X, Discord, HEY, the Google web apps and the Office web apps.
 - **Removes** the apps that this setup does not use: Pinta, Kdenlive, OBS, Xournal++,
   cliamp, Aether, Moonlight, LocalSend, Gliff, Superwhisper (and its remaining files), owe,
-  Disktree, Evince, yt-dlp, tobi-try, lazygit, ttfx, .NET, Ruby, the MariaDB and PostgreSQL
+  Disktree, Evince, yt-dlp, flea, tobi-try, lazygit, ttfx, .NET, Ruby, the MariaDB and PostgreSQL
   client libraries, the Chinese, Japanese and Korean input add-ons, asdcontrol,
   qemu-user-static-binfmt, and `intel-ucode` (only on AMD computers).
   - The fcitx5 core stays. Omarchy uses it for compose keys.
@@ -297,7 +298,9 @@ full list, run `omarchy menu keybindings --print`.
 | **Super+Left / Right** | A single window: move it to the left or right half (it continues to tile). With other windows: move it left or right. At the edge of the screen: move it to the next or previous screen. |
 | **Super+Up / Down** | A single window: move it to the top or bottom half. Windows side by side: put them one above the other (this window on top for Up, at the bottom for Down). Windows one above the other: move up or down. |
 | **Super+L** | Lock the screen |
-| **Super+E** | Open the file manager (flea). This is the same as Super+Shift+F. |
+| **Super+E** | Open the file manager (Nautilus). This is the same as Super+Shift+F. |
+| **Super+V** | Show the clipboard history. Click an item to paste it. |
+| **Super+Shift+C** | Pick a colour from the screen. The HEX value goes to the clipboard. A notification shows HEX, RGB and HSL. |
 | **Ctrl+Shift+Esc** | Open the Task Manager (Mission Center). Super+Shift+T opens btop. |
 | **Super+Shift+S** | Take a screenshot of an area |
 | **Super+P** | Open the project menu: PC screen only / Duplicate / Extend / Second screen only / Cast to a wireless display… / Display settings… |

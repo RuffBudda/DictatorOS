@@ -216,9 +216,18 @@ hl.unbind("SUPER + M")
 o.bind("SUPER + M", "Sticky notes panel", "omarchy-shell stickynotes toggle")
 
 -- ── Files (Windows: Win+E) ──────────────────────────────────────────────
--- Same as SUPER+SHIFT+F: flea (see the flea --default block below).
--- Was: { omarchy = "nautilus" }.
-o.bind("SUPER + E", "File manager", { launch = "flea --gui" })
+-- Nautilus, the same as Omarchy's SUPER+SHIFT+F.
+o.bind("SUPER + E", "File manager", { omarchy = "nautilus" })
+
+-- ── Clipboard history (Windows: Win+V) ──────────────────────────────────
+-- Was: Universal paste. Ctrl+V pastes; SUPER+CTRL+V also opens the history.
+hl.unbind("SUPER + V")
+o.bind("SUPER + V", "Clipboard history", { panel = "omarchy.clipboard" })
+
+-- ── Colour picker (Windows PowerToys: Win+Shift+C) ──────────────────────
+-- Click a pixel: HEX goes to the clipboard; a notification shows HEX, RGB, HSL.
+hl.unbind("SUPER + SHIFT + C")
+o.bind("SUPER + SHIFT + C", "Colour picker", bin .. "color-picker")
 
 -- ── Task Manager (Windows: Ctrl+Shift+Esc) ──────────────────────────────
 -- Mission Center: CPU, memory, disk, network, GPU and processes.
@@ -336,14 +345,3 @@ hl.unbind("SUPER + ALT + L")
 
 -- ── Calculator (Fn+F12 on keyboards where it emits XF86Calculator) ──────
 o.bind("XF86Calculator", "Calculator", "omacalc")
-
--- flea --default: begin. Written by `flea --default`; `flea --default off` removes the block whole.
-hl.unbind("SUPER + SHIFT + F")
-o.bind("SUPER + SHIFT + F", "File manager", { launch = 'flea --gui' })
-hl.unbind("SUPER + ALT + SHIFT + F")
-o.bind("SUPER + ALT + SHIFT + F", "File manager (cwd)", { launch = 'flea --gui "$(omarchy-cmd-terminal-cwd)"' })
--- flea --default: end.
-
--- flea --picker: begin. Written by `flea --picker`; `flea --picker off` removes the block whole.
-o.window("com.thisisgm.flea.picker", { tag = "+floating-window" })
--- flea --picker: end.
