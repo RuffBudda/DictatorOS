@@ -266,11 +266,8 @@ if grep -qs b853 /sys/bus/usb/devices/*/idProduct && [[ ! -f /usr/lib/firmware/r
 fi
 
 # ── Default apps ────────────────────────────────────────────
-# Folders: Nautilus is the file manager (Super+E), not flea. flea also made
-# itself the file picker for other apps; give that back to the GTK picker.
-xdg-mime default org.gnome.Nautilus.desktop inode/directory 2>/dev/null || true
-sed -i '/^org\.freedesktop\.impl\.portal\.FileChooser=flea/d' ~/.config/xdg-desktop-portal/hyprland-portals.conf 2>/dev/null || true
-# PDFs: use Papers (Folio's successor) instead of a browser/file-manager fallback.
+# Folders and file pickers: Omarchy's Files (Folio), set by Omarchy itself.
+# PDFs: use Papers instead of a browser/file-manager fallback.
 xdg-mime default org.gnome.Papers.desktop application/pdf 2>/dev/null || true
 
 # Apply now

@@ -7,11 +7,11 @@ set -euo pipefail
 REMOVE_PKGS=(
   # apps
   kdenlive obs-studio pinta xournalpp cliamp aether
-  moonlight-qt localsend gliff superwhisper-bin owe disktree-bin evince yt-dlp
-  flea                      # the file manager is Nautilus (Super+E)
+  localsend gliff superwhisper-bin owe disktree-bin yt-dlp
+  flea                      # the file manager is Omarchy's Files (Folio, Super+E)
   # terminal / developer extras
   tobi-try lazygit ttfx     # (herdr stays: Omarchy starts its server at login)
-  dotnet-runtime ruby rubygems mariadb-libs postgresql-libs
+  ruby rubygems mariadb-libs postgresql-libs
   # Chinese/Japanese/Korean input add-ons (the fcitx5 core stays: Omarchy uses it
   # for Shift+CapsLock compose sequences)
   fcitx5-chewing fcitx5-chinese-addons fcitx5-hangul fcitx5-mozc fcitx5-table-extra
@@ -22,7 +22,7 @@ REMOVE_PKGS=(
 grep -q AuthenticAMD /proc/cpuinfo && REMOVE_PKGS+=(intel-ucode)
 
 # ── Packages to add ────────────────────────────────────────
-ADD_PKGS=(claude-desktop fwupd blender speedtest-cli nautilus)  # claude-desktop comes from the omarchy repo
+ADD_PKGS=(claude-desktop fwupd blender speedtest-cli)  # claude-desktop comes from the omarchy repo
 AUR_PKGS=(stremio windterm-bin chiaki-ng)           # built from the AUR with yay
 
 # Agent desktops (desktop-mcp): nested sway desktops, pointer/keyboard control,

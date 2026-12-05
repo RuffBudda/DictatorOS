@@ -216,8 +216,8 @@ hl.unbind("SUPER + M")
 o.bind("SUPER + M", "Sticky notes panel", "omarchy-shell stickynotes toggle")
 
 -- ── Files (Windows: Win+E) ──────────────────────────────────────────────
--- Nautilus, the same as Omarchy's SUPER+SHIFT+F.
-o.bind("SUPER + E", "File manager", { omarchy = "nautilus" })
+-- Files (Folio), the same as Omarchy's SUPER+SHIFT+F.
+o.bind("SUPER + E", "File manager", { omarchy = "files" })
 
 -- ── Clipboard history (Windows: Win+V) ──────────────────────────────────
 -- Was: Universal paste. Ctrl+V pastes; SUPER+CTRL+V also opens the history.
