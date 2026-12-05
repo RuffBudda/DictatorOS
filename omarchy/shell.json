@@ -1,32 +1,14 @@
 {
-  "version": 1,
-  "idle": {
-    "screensaver": 0,
-    "lock": 0
-  },
   "bar": {
-    "position": "top",
-    "transparent": false,
     "background": "opaque",
-    "locked": true,
     "centerAnchor": "omarchy.clock",
+    "id": "abu.bar",
     "layout": {
-      "left": [
-        {
-          "id": "abu.workspaces"
-        },
-        {
-          "id": "abu.stickynotes"
-        },
-        {
-          "id": "abu.optimizer"
-        }
-      ],
       "center": [
         {
-          "id": "omarchy.clock",
           "format": "ddd d MMM HH:mm",
           "formatAlt": "d MMMM 'W'ww yyyy",
+          "id": "omarchy.clock",
           "verticalFormat": "HH\n—\nmm"
         },
         {
@@ -37,6 +19,19 @@
         },
         {
           "id": "omarchy.system-update"
+        }
+      ],
+      "centerBegin": [],
+      "centerEnd": [],
+      "left": [
+        {
+          "id": "abu.workspaces"
+        },
+        {
+          "id": "abu.stickynotes"
+        },
+        {
+          "id": "abu.optimizer"
         }
       ],
       "right": [
@@ -62,6 +57,9 @@
           "id": "omarchy.network"
         },
         {
+          "id": "omarchy.mv7plus"
+        },
+        {
           "id": "omarchy.audio"
         },
         {
@@ -72,11 +70,32 @@
           "showPercentage": true
         }
       ],
-      "centerBegin": [],
-      "centerEnd": [],
       "tray": []
     },
-    "id": "abu.bar"
+    "locked": true,
+    "position": "top",
+    "transparent": false
+  },
+  "cloneSourceRestores": [
+    "abu.notifications",
+    "abu.lock"
+  ],
+  "disabledPlugins": [
+    "omarchy.notifications",
+    "omarchy.lock",
+    "omarchy.weather",
+    "almorus.workspace-apps",
+    "rmarchei.openvpn",
+    "rasp.power",
+    "omarchy.background",
+    "omarchy.agents"
+  ],
+  "dock": {
+    "visibility": "hidden"
+  },
+  "idle": {
+    "lock": 0,
+    "screensaver": 0
   },
   "plugins": [
     {
@@ -110,18 +129,5 @@
       "id": "abu.wallpaper-fade"
     }
   ],
-  "disabledPlugins": [
-    "omarchy.notifications",
-    "omarchy.lock",
-    "omarchy.weather",
-    "almorus.workspace-apps",
-    "rmarchei.openvpn",
-    "rasp.power",
-    "omarchy.background",
-    "omarchy.agents"
-  ],
-  "cloneSourceRestores": [
-    "abu.notifications",
-    "abu.lock"
-  ]
+  "version": 1
 }
