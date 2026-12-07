@@ -277,6 +277,12 @@ fi
 # Folders and file pickers: Omarchy's Files (Folio), set by Omarchy itself.
 # PDFs: use Papers instead of a browser/file-manager fallback.
 xdg-mime default org.gnome.Papers.desktop application/pdf 2>/dev/null || true
+# ONLYOFFICE draws its own title bar with a shadow margin, which looks like a
+# window inside a window when tiled. Use the system frame (Hyprland's border).
+oo=~/.config/onlyoffice/DesktopEditors.conf
+if [[ -f $oo ]]; then
+  grep -q '^titlebar=' "$oo" && sed -i 's/^titlebar=.*/titlebar=system/' "$oo" || sed -i '0,/^\[General\]/s//[General]\ntitlebar=system/' "$oo"
+fi
 # Office documents open in ONLYOFFICE.
 xdg-mime default onlyoffice-desktopeditors.desktop \
   application/vnd.openxmlformats-officedocument.wordprocessingml.document application/msword \
