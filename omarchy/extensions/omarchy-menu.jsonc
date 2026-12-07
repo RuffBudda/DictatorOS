@@ -34,6 +34,10 @@
   "appearance.workspace-layout.dwindle": {"when":"false"},
   "appearance.workspace-layout.scrolling": {"when":"false"},
   "appearance.workspace-layout.floating": {"when":"false"},
+  // DictatorOS: no Omarchy name or logo on menu rows.
+  "learn.omarchy": {"icon":"󰂺","iconFont":"","label":"Manual","aliases":["omarchy manual"]},
+  "update.omarchy": {"icon":"󰚰","iconFont":"","label":"System","aliases":["omarchy update"]},
+
   // BEGIN install suggestions (bin/menu-hide-installs writes this block)
   "install.ai": {"when":"false"},
   "install.ai.cli": {"when":"false"},
