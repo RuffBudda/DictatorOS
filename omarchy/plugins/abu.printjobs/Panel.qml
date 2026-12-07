@@ -79,7 +79,10 @@ Panel {
   // Bar icon: count queued jobs (lines of `lpstat -o`). On Omarchy 4.6 the
   // print service starts on demand and stops when idle; lpstat would start it
   // and keep it up. Ask only while the service already runs: it stays up for
-  // as long as it has a job.
+  // as long as it has a job. Each lpstat also resets the service's idle
+  // timer (60 s), so with an empty queue ask only every 150 s: the service
+  // can then stop, and a new job shows on the icon after 150 s at most.
+  property double lastAsked: 0
   Process {
     id: lpstat
     command: ["sh", "-c", "systemctl is-active -q cups.service && lpstat -o || true"]
@@ -91,7 +94,8 @@ Panel {
   Timer {
     interval: root.opened && root.anyPrinting ? 1000 : 2000; running: true; repeat: true; triggeredOnStart: true
     onTriggered: {
-      if (!lpstat.running) lpstat.running = true
+      const due = root.queued > 0 || root.opened || Date.now() - root.lastAsked >= 150000
+      if (due && !lpstat.running) { root.lastAsked = Date.now(); lpstat.running = true }
       if (root.opened) root.refresh()
     }
   }

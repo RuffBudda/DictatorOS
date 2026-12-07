@@ -41,8 +41,8 @@
 > 8. **The battery shall rest at 80 percent**, for the long-term health of the nation.
 >    A bolt marks the hours it spends at the national grid.
 > 9. **The state does not sleep.** Closing the lid changes nothing.
-> 10. **One face guards every gate.** Lock screen and login wear the same thin red clock;
->     at boot, where no clock may go, red stars stand in its place. You type; it opens.
+> 10. **One face guards every gate.** Lock screen, login and disk unlock wear the same thin red
+>     clock and red stars. You type; it opens.
 > 11. **The border lists only recognised territories:** DictatorOS and any Windows that
 >     has sworn allegiance. History (snapshots) is not to be revisited from the boot menu.
 > 12. **The browser wears the uniform.** AI Mode, Gemini and Lens are exiled; the new tab
