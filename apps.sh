@@ -9,6 +9,8 @@ REMOVE_PKGS=(
   kdenlive obs-studio pinta xournalpp cliamp aether
   localsend gliff superwhisper-bin owe disktree-bin yt-dlp
   flea                      # the file manager is Omarchy's Files (Folio, Super+E)
+  fantasi flowtunes         # Omarchy 4.6 local-model apps (images, music): not in use
+  pi-coding-agent           # Omarchy 4.6 Pi agent: not in use
   # terminal / developer extras
   tobi-try lazygit ttfx     # (herdr stays: Omarchy starts its server at login)
   ruby rubygems mariadb-libs postgresql-libs
