@@ -14,12 +14,23 @@
 # Omarchy's version in place and tells you, so a login can never break on a
 # mismatch. If the screen fails to draw at boot, Omarchy asks for the disk
 # password on the text console instead.
+#
+# Two more parts of the same look:
+#  - Logo.qml, which Omarchy's startup cover draws between the unlock or login
+#    screen and the desktop: the same clock instead of the Omarchy logo.
+#  - shutdown.png, which Plymouth and the shell show on shutdown and reboot:
+#    the DictatorOS crown. Omarchy writes this file again at each theme
+#    change, so a systemd path unit puts the crown back.
 set -euo pipefail
 [[ $EUID -eq 0 ]] || { echo "Run with sudo"; exit 1; }
 
 here=$(dirname "$(readlink -f "$0")")
 lib=/usr/local/lib/dotfiles/splash
-target=/usr/share/omarchy/default/splash/ui/Splash.qml
+ui=/usr/share/omarchy/default/splash/ui
+target=$ui/Splash.qml
+files=(Splash Logo)
+shutdown=/var/lib/omarchy/login/shutdown.png
+unit=/etc/systemd/system/dotfiles-shutdown-logo
 marker=/etc/dotfiles-splash
 font=/usr/share/fonts/TTF/JetBrainsMono-ExtraLight.ttf
 hook=/etc/initcpio/install/dictatoros-splash
@@ -29,7 +40,19 @@ pachook=/etc/pacman.d/hooks/zz-dotfiles-splash.hook
 sum() { sha256sum "$1" | cut -d' ' -f1; }
 rebuild() { if command -v limine-mkinitcpio >/dev/null; then limine-mkinitcpio; else mkinitcpio -P; fi; }
 
+# Put the crown where Omarchy keeps its shutdown picture. The move triggers the
+# path unit once more, which then finds the files equal and stops.
+crown() {
+  [[ -f $lib/shutdown.png && -d ${shutdown%/*} ]] || return 0
+  cmp -s "$lib/shutdown.png" "$shutdown" && return 0
+  install -m 644 -o root -g root "$lib/shutdown.png" "$shutdown.dotfiles" && mv -fT "$shutdown.dotfiles" "$shutdown"
+}
+
 mode=${1:-status}
+if [[ $mode == --shutdown-logo ]]; then
+  [[ -f $marker ]] && crown
+  exit 0
+fi
 if [[ $mode == --from-hook ]]; then
   [[ -f $marker ]] || exit 0
   mode=reapply
@@ -47,22 +70,54 @@ status)
 login|boot|reapply)
   [[ -f $target ]] || { echo "dotfiles: $target is missing; nothing to do"; exit 0; }
   if [[ $mode != reapply ]]; then   # refresh the root-owned copies
-    install -D -m 644 -o root -g root "$here/Splash.qml" "$lib/Splash.qml"
-    install -D -m 644 -o root -g root "$here/Splash.stock-4.6.0.qml" "$lib/Splash.stock.qml"
+    # The stock copy to restore is the installed file when it is not one of
+    # ours (an earlier version of ours has neither sum).
+    for f in "${files[@]}"; do
+      if [[ -f $lib/$f.qml && -f $ui/$f.qml && $(sum "$ui/$f.qml") == "$(sum "$lib/$f.qml")" ]]; then
+        install -m 644 -o root -g root "$here/$f.stock-4.6.0.qml" "$ui/$f.qml"
+      fi
+      install -D -m 644 -o root -g root "$here/$f.qml" "$lib/$f.qml"
+      install -D -m 644 -o root -g root "$here/$f.stock-4.6.0.qml" "$lib/$f.stock.qml"
+    done
+    install -D -m 644 -o root -g root "$here/shutdown.png" "$lib/shutdown.png"
     install -D -m 755 -o root -g root "$here/install.sh" "$lib/install.sh"
   fi
-  current=$(sum "$target")
-  if [[ $current == "$(sum "$lib/Splash.qml")" ]]; then
-    echo "dotfiles: login and unlock screens already in place"
-  elif [[ $current == "$(sum "$lib/Splash.stock.qml")" ]]; then
-    install -m 644 -o root -g root "$lib/Splash.qml" "$target"
-    echo "dotfiles: DictatorOS login screen installed"
-  else
-    echo "dotfiles: Omarchy changed its login screen file; the DictatorOS look was NOT applied." >&2
-    echo "          Port system/splash/Splash.qml to the new version, then run this again." >&2
-    exit 0
-  fi
+  for f in "${files[@]}"; do
+    [[ -f $ui/$f.qml ]] || continue
+    current=$(sum "$ui/$f.qml")
+    if [[ $current == "$(sum "$lib/$f.qml")" ]]; then
+      echo "dotfiles: $f.qml already in place"
+    elif [[ $current == "$(sum "$lib/$f.stock.qml")" ]]; then
+      install -m 644 -o root -g root "$lib/$f.qml" "$ui/$f.qml"
+      echo "dotfiles: DictatorOS $f.qml installed"
+    else
+      echo "dotfiles: Omarchy changed $f.qml; the DictatorOS version was NOT applied." >&2
+      echo "          Port system/splash/$f.qml to the new version, then run this again." >&2
+    fi
+  done
+  crown
   [[ $mode == reapply ]] && exit 0
+
+  cat >"$unit.path" <<UNIT
+[Unit]
+Description=DictatorOS crown on shutdown: watch Omarchy's shutdown picture
+
+[Path]
+PathChanged=$shutdown
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+  cat >"$unit.service" <<UNIT
+[Unit]
+Description=DictatorOS crown on shutdown
+
+[Service]
+Type=oneshot
+ExecStart=$lib/install.sh --shutdown-logo
+UNIT
+  systemctl daemon-reload
+  systemctl enable --now "${unit##*/}.path" >/dev/null 2>&1 || true
 
   mkdir -p /etc/pacman.d/hooks
   cat >"$pachook" <<HOOK
@@ -106,10 +161,17 @@ INITCPIO
   fi ;;
 remove)
   was=$(cat "$marker" 2>/dev/null || true)
-  if [[ -f $lib/Splash.stock.qml && -f $target && $(sum "$target") == "$(sum "$lib/Splash.qml")" ]]; then
-    install -m 644 -o root -g root "$lib/Splash.stock.qml" "$target"
-  fi
-  rm -f "$marker" "$pachook" "$hook" "$dropin"
+  for f in "${files[@]}"; do
+    if [[ -f $lib/$f.stock.qml && -f $ui/$f.qml && $(sum "$ui/$f.qml") == "$(sum "$lib/$f.qml")" ]]; then
+      install -m 644 -o root -g root "$lib/$f.stock.qml" "$ui/$f.qml"
+    fi
+  done
+  systemctl disable --now "${unit##*/}.path" >/dev/null 2>&1 || true
+  rm -f "$marker" "$pachook" "$hook" "$dropin" "$unit.path" "$unit.service"
+  systemctl daemon-reload
+  # Omarchy's own shutdown picture, in the theme's accent.
+  accent=$(sed -n 's/^accent=#//p' /var/lib/omarchy/login/colors 2>/dev/null)
+  [[ -n $accent ]] && omarchy-theme-set-splash-icon "$accent" "$shutdown" 2>/dev/null || true
   [[ $was == boot ]] && rebuild
   echo "dotfiles: Omarchy's own login and unlock screens restored" ;;
 *)

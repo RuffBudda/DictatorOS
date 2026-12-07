@@ -78,6 +78,7 @@ PanelWindow {
   // The boot splash's shell has `run`; the login screen's does not.
   readonly property bool atBoot: window.shell.run !== undefined
   property date now: new Date()
+  readonly property int offsetMinutes: -(new Date()).getTimezoneOffset()
 
   Timer {
     interval: 1000
@@ -93,7 +94,13 @@ PanelWindow {
     visible: window.now.getFullYear() >= 2026
     anchors.horizontalCenter: parent.horizontalCenter
     y: Math.round((parent.height - height - field.height - 24) / 2)
-    text: Qt.formatTime(window.now, "HH:mm")
+    // Local time from the offset read at start, not from the timezone file:
+    // the boot splash loses that file when the real root takes over, and the
+    // clock then jumped to UTC for the last second of the splash.
+    text: {
+      const local = new Date(window.now.getTime() + window.offsetMinutes * 60000)
+      return String(local.getUTCHours()).padStart(2, "0") + ":" + String(local.getUTCMinutes()).padStart(2, "0")
+    }
     textFormat: Text.PlainText
     color: window.colors.accent
     font.family: thin.status === FontLoader.Ready ? thin.name : mono.name
