@@ -4,6 +4,8 @@
 # submenu does not hide its rows, so this writes one "hide" line for each
 # install suggestion into omarchy/extensions/omarchy-menu.jsonc.
 # The general installers stay: Install > Package, AUR, Web App, TUI.
+# The Remove and Setup rows ("Chromium, Remove > Browser", "Chrome, Setup >
+# Defaults > Browser") go the same way: the terminal does those jobs.
 #
 #   bin/menu-hide-installs          # write the list again (after an Omarchy update)
 #   bin/menu-hide-installs --check  # exit 1 if Omarchy has suggestions that the list does not hide
@@ -14,7 +16,9 @@ begin='  // BEGIN install suggestions (bin/menu-hide-installs writes this block)
 end='  // END install suggestions'
 keep='^install\.(package|aur|webapp|tui)$'
 
-ids() { grep -oE '^ *"install\.[A-Za-z0-9._-]+"' "$src" | tr -d ' "' | grep -vE "$keep" | sort -u; }
+# The menu sections to hide. Take a name out to get its rows back.
+groups='install|remove|setup'
+ids() { grep -oE "^ *\"($groups)\.[A-Za-z0-9._-]+\"" "$src" | tr -d ' "' | grep -vE "$keep" | sort -u; }
 block() { echo "$begin"; ids | sed 's|.*|  "&": {"when":"false"},|'; echo "$end"; }
 current() { sed -n "\|^$begin\$|,\|^$end\$|p" "$dst"; }
 
