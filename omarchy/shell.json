@@ -2,7 +2,6 @@
   "bar": {
     "background": "opaque",
     "centerAnchor": "omarchy.clock",
-    "id": "abu.bar",
     "layout": {
       "center": [
         {
@@ -73,8 +72,7 @@
       "tray": []
     },
     "locked": true,
-    "position": "top",
-    "transparent": false
+    "position": "top"
   },
   "cloneSourceRestores": [
     "abu.notifications",
