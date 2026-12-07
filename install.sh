@@ -53,6 +53,9 @@ link omarchy/plugins/abu.printjobs           ~/.config/omarchy/plugins/abu.print
 # abu.agents is generated: Omarchy's agents panel without "Make something cool".
 "$DOT/bin/agents-panel-clone" --check || "$DOT/bin/agents-panel-clone" || echo "abu.agents was not refreshed (see above)"
 [[ -d $DOT/omarchy/plugins/abu.agents ]] && link omarchy/plugins/abu.agents ~/.config/omarchy/plugins/abu.agents
+# Red icons for apps outside Omarchy's icon set, and no install suggestions in the launcher.
+"$DOT/bin/icons-red" >/dev/null 2>&1 || echo "icons-red failed"
+"$DOT/bin/menu-hide-installs" --check || echo "Omarchy has new install suggestions: run bin/menu-hide-installs and commit"
 # One OpenCode in the launcher (applications/opencode.desktop), not Omarchy 4.6's second one.
 rm -f ~/.local/share/applications/omarchy-agent-opencode.desktop
 link omarchy/plugins/abu.downloads           ~/.config/omarchy/plugins/abu.downloads
@@ -274,6 +277,14 @@ fi
 # Folders and file pickers: Omarchy's Files (Folio), set by Omarchy itself.
 # PDFs: use Papers instead of a browser/file-manager fallback.
 xdg-mime default org.gnome.Papers.desktop application/pdf 2>/dev/null || true
+# Office documents open in ONLYOFFICE.
+xdg-mime default onlyoffice-desktopeditors.desktop \
+  application/vnd.openxmlformats-officedocument.wordprocessingml.document application/msword \
+  application/vnd.oasis.opendocument.text application/rtf \
+  application/vnd.openxmlformats-officedocument.spreadsheetml.sheet application/vnd.ms-excel \
+  application/vnd.oasis.opendocument.spreadsheet text/csv \
+  application/vnd.openxmlformats-officedocument.presentationml.presentation application/vnd.ms-powerpoint \
+  application/vnd.oasis.opendocument.presentation 2>/dev/null || true
 
 # Apply now
 omarchy-theme-bg-set "$DOT/backgrounds/red-stripes.png" || true

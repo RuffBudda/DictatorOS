@@ -9,6 +9,7 @@ REMOVE_PKGS=(
   kdenlive obs-studio pinta xournalpp cliamp aether
   localsend gliff superwhisper-bin owe disktree-bin yt-dlp
   flea                      # the file manager is Omarchy's Files (Folio, Super+E)
+  libreoffice-fresh         # the office suite is ONLYOFFICE (onlyoffice-bin, below)
   fantasi flowtunes         # Omarchy 4.6 local-model apps (images, music): not in use
   pi-coding-agent           # Omarchy 4.6 Pi agent: not in use
   # terminal / developer extras
@@ -25,7 +26,7 @@ grep -q AuthenticAMD /proc/cpuinfo && REMOVE_PKGS+=(intel-ucode)
 
 # ── Packages to add ────────────────────────────────────────
 ADD_PKGS=(claude-desktop fwupd blender speedtest-cli)  # claude-desktop comes from the omarchy repo
-AUR_PKGS=(stremio windterm-bin chiaki-ng)           # built from the AUR with yay
+AUR_PKGS=(stremio windterm-bin chiaki-ng onlyoffice-bin)  # built from the AUR with yay
 
 # Agent desktops (desktop-mcp): nested sway desktops, pointer/keyboard control,
 # OCR and accessibility for credential redaction, Node.js for the server.

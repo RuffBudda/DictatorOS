@@ -1,0 +1,29 @@
+#!/bin/bash
+# The launcher search (Super+Space) also lists every app Omarchy can install
+# ("Chrome, Install > Browser"). The menu has no setting for that, and a hidden
+# submenu does not hide its rows, so this writes one "hide" line for each
+# install suggestion into omarchy/extensions/omarchy-menu.jsonc.
+# The general installers stay: Install > Package, AUR, Web App, TUI.
+#
+#   bin/menu-hide-installs          # write the list again (after an Omarchy update)
+#   bin/menu-hide-installs --check  # exit 1 if Omarchy has suggestions that the list does not hide
+set -euo pipefail
+src=/usr/share/omarchy/default/omarchy/omarchy-menu.jsonc
+dst="$(dirname "$(dirname "$(readlink -f "$0")")")/omarchy/extensions/omarchy-menu.jsonc"
+begin='  // BEGIN install suggestions (bin/menu-hide-installs writes this block)'
+end='  // END install suggestions'
+keep='^install\.(package|aur|webapp|tui)$'
+
+ids() { grep -oE '^ *"install\.[A-Za-z0-9._-]+"' "$src" | tr -d ' "' | grep -vE "$keep" | sort -u; }
+block() { echo "$begin"; ids | sed 's|.*|  "&": {"when":"false"},|'; echo "$end"; }
+current() { sed -n "\|^$begin\$|,\|^$end\$|p" "$dst"; }
+
+if [[ ${1:-} == --check ]]; then
+  [[ $(block) == "$(current)" ]]
+  exit
+fi
+tmp=$(mktemp)
+sed "\|^$begin\$|,\|^$end\$|d" "$dst" | sed '$d' >"$tmp"   # drop the old block and the closing brace
+{ cat "$tmp"; block; echo "}"; } >"$dst.new"
+rm -f "$tmp"; cat "$dst.new" >"$dst"; rm -f "$dst.new"
+echo "menu-hide-installs: $(ids | wc -l) install suggestions hidden"

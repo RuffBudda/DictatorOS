@@ -1,0 +1,77 @@
+#!/bin/bash
+# DictatorOS red for the app icons that Omarchy's icon set does not draw.
+# Omarchy 4.6 colours its own icons from the theme. Apps outside its set
+# (Blender, nvtop, WindTerm, ...) keep their own colours. This makes a red
+# version of each one in omarchy/icons/<set>/, where Omarchy looks for user
+# icons, and applies the set again.
+#
+#   bin/icons-red            # make the missing icons (run again after you install an app)
+#   bin/icons-red --list     # show which apps have no red icon
+set -euo pipefail
+DOT="$(dirname "$(dirname "$(readlink -f "$0")")")"
+set_id=$(omarchy-icons-current --id)
+[[ $set_id != original ]] || { echo "icons-red: the Original icon set keeps each app's own icon; nothing to do"; exit 0; }
+builtin="/usr/share/omarchy/icons/$set_id"
+out="$DOT/omarchy/icons/$set_id"
+links="$HOME/.local/share/icons/hicolor/scalable/apps"
+mark='<!-- made by bin/icons-red -->'
+# Shadows, the theme red, highlights (omarchy/themes/red/colors.toml).
+dark='#2b0507' red='#e5383b' light='#f6dfe0'
+
+# The icon names of every app the launcher shows, one per line.
+names() {
+  local f i
+  for f in /usr/share/applications/*.desktop "$HOME"/.local/share/applications/*.desktop; do
+    grep -qE '^(NoDisplay|Hidden)=true' "$f" && continue
+    i=$(grep -m1 '^Icon=' "$f" | cut -d= -f2 | tr -d '\r') || true
+    [[ -n $i && $i != /* ]] && echo "$i"
+  done | sort -u
+}
+
+# The best picture of an icon that is not one of ours: an SVG, else the largest PNG.
+source_of() {
+  local name=$1 f best="" size=0 s
+  while IFS= read -r f; do
+    # Not Omarchy's link to the icon this script made.
+    [[ $f == "$links/$name.svg" && -L $f && $(readlink "$f") == */omarchy/current/icons/* ]] && continue
+    case $f in
+    *-symbolic.svg) [[ -z $best ]] && best=$f ;;
+    *.svg) echo "$f"; return ;;
+    *.png) s=$(magick identify -format '%w' "$f" 2>/dev/null || echo 0); (( s > size )) && { size=$s; best=$f; } ;;
+    esac
+  done < <(find "$HOME/.local/share/icons" /usr/share/icons/hicolor /usr/share/pixmaps /usr/share/icons/Adwaita \
+    \( -name "$name.svg" -o -name "$name.png" -o -name "$name-symbolic.svg" \) 2>/dev/null | sort)
+  [[ -n $best ]] && echo "$best"
+}
+
+mkdir -p "$out"
+tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
+made=0
+while IFS= read -r name; do
+  [[ -e $builtin/$name.svg || -e $builtin/$name.svg.tpl ]] && continue
+  [[ -e $out/$name.svg ]] && continue
+  # An icon that the dotfiles link in place is the user's own drawing: leave it.
+  [[ -L $links/$name.svg && $(readlink "$links/$name.svg") != */omarchy/current/icons/* ]] && continue
+  if [[ ${1:-} == --list ]]; then echo "$name"; continue; fi
+  src=$(source_of "$name") || true
+  [[ -n $src ]] || { echo "icons-red: no picture found for $name" >&2; continue; }
+  if [[ $src == *.svg ]]; then rsvg-convert -w 256 -h 256 -a "$src" -o "$tmp/in.png"; else magick "$src" -resize 256x256 "$tmp/in.png"; fi
+  # Grey levels become dark red, red, pale red; the shape (alpha) stays.
+  magick "$tmp/in.png" -background none -gravity center -extent 256x256 \
+    \( +clone -alpha extract \) \
+    \( -clone 0 -alpha off -colorspace gray -auto-level \
+       \( -size 1x256 gradient: -rotate 180 +level-colors "$dark,$red,$light" \) -clut \) \
+    -delete 0 +swap -alpha off -compose CopyOpacity -composite "PNG32:$tmp/out.png"
+  { printf '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="256" height="256" viewBox="0 0 256 256">\n  %s\n  <image width="256" height="256" xlink:href="data:image/png;base64,' "$mark"
+    base64 -w0 "$tmp/out.png"; printf '"/>\n</svg>\n'; } >"$out/$name.svg"
+  # An icon file of the user's own at Omarchy's link place would win; ours replaces it.
+  [[ -f $links/$name.svg && ! -L $links/$name.svg ]] && mv "$links/$name.svg" "$out/.$name.original.svg"
+  made=$((made + 1))
+done < <(names)
+[[ ${1:-} == --list ]] && exit 0
+
+target="$HOME/.config/omarchy/icons/$set_id"
+mkdir -p "${target%/*}"
+if [[ ! -L $target ]]; then ln -s "$out" "$target"; made=$((made + 1)); fi
+(( made > 0 )) && omarchy-theme-set-icons
+echo "icons-red: $made new red icons in $out"
