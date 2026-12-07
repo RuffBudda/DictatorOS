@@ -1,0 +1,9 @@
+#!/bin/bash
+# DictatorOS: Omarchy's helper terminals (update, install, setup) show the
+# DictatorOS crown in place of the OMARCHY banner. This file is ahead of
+# /usr/bin on PATH (hypr/shellfix.lua).
+clear
+echo -e "\033[31m"
+cat "$HOME/dotfiles/fastfetch/logo.txt"
+echo -e "\033[0m"
+echo
