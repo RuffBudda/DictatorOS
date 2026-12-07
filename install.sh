@@ -57,7 +57,7 @@ link omarchy/plugins/abu.printjobs           ~/.config/omarchy/plugins/abu.print
 "$DOT/bin/icons-red" >/dev/null 2>&1 || echo "icons-red failed"
 "$DOT/bin/menu-hide-installs" --check || echo "Omarchy has new install suggestions: run bin/menu-hide-installs and commit"
 # One OpenCode in the launcher (applications/opencode.desktop), not Omarchy 4.6's second one.
-rm -f ~/.local/share/applications/omarchy-agent-opencode.desktop
+rm -f ~/.local/share/applications/omarchy-agent-opencode.desktop ~/.local/share/applications/omarchy-agent-pi.desktop
 link omarchy/plugins/abu.downloads           ~/.config/omarchy/plugins/abu.downloads
 link omarchy/plugins/abu.optimizer            ~/.config/omarchy/plugins/abu.optimizer
 link omarchy/plugins/abu.agent-desk           ~/.config/omarchy/plugins/abu.agent-desk
