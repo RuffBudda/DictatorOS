@@ -162,14 +162,15 @@ fi
 # Removed for Omarchy 4.6: Plymouth is replaced by omarchy-splash and SDDM by
 # greetd, and both take their colours from the theme.
 
-# ── 4. Chromium: block YouTube notifications (all windows and web apps) ──
+# ── 4. Chromium: block YouTube notifications, allow chat and mail web apps ──
 mkdir -p /etc/chromium/policies/managed
 cat >/etc/chromium/policies/managed/dotfiles.json <<'JSON'
 {
-  "NotificationsBlockedForUrls": ["https://www.youtube.com", "https://youtube.com", "https://m.youtube.com", "https://music.youtube.com"]
+  "NotificationsBlockedForUrls": ["https://www.youtube.com", "https://youtube.com", "https://m.youtube.com", "https://music.youtube.com"],
+  "NotificationsAllowedForUrls": ["https://web.whatsapp.com", "https://outlook.office.com", "https://outlook.office365.com", "https://outlook.live.com", "https://www.instagram.com"]
 }
 JSON
-echo "Chromium: YouTube notifications blocked"
+echo "Chromium: YouTube notifications blocked; WhatsApp, Outlook, Instagram allowed"
 
 # Claude extension (from the Chrome Web Store), installed for every profile.
 cat >/etc/chromium/policies/managed/claude.json <<'JSON'

@@ -56,6 +56,13 @@
           "id": "omarchy.network"
         },
         {
+          "id": "omarchy.indicators",
+          "items": [
+            "Dnd"
+          ],
+          "alwaysShow": true
+        },
+        {
           "id": "omarchy.mv7plus"
         },
         {

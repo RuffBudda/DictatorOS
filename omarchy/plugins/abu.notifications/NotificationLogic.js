@@ -121,6 +121,32 @@ function shouldBypassDnd(notification, criticalUrgency) {
   return appName === "notify-send" && notification && notification.urgency === criticalUrgency
 }
 
+// Bodies some web apps send as a content-free companion to a real
+// notification. Instagram follows every message toast with "You have unseen
+// notifications." a few milliseconds later. Chromium prefixes the body with
+// the site's address (a link, or bare text), so that may come first.
+var FILLER_BODIES = [
+  /^You have unseen notifications\.?$/i
+]
+
+function isFillerBody(body) {
+  var text = String(body || "")
+    .replace(/^\s*<a\b[^>]*>[^<]*<\/a>/i, "")
+    .replace(/^\s*(?:https?:\/\/)?(?:[a-z0-9-]+\.)+[a-z]{2,}(?:\/\S*)?(?=\s)/i, "")
+    .replace(/^\s+|\s+$/g, "")
+  for (var i = 0; i < FILLER_BODIES.length; i++)
+    if (FILLER_BODIES[i].test(text)) return true
+  return false
+}
+
+// Drop a filler only when it shadows a real notification with the same title
+// that arrived moments ago, so a filler that comes alone still shows.
+function isShadowFiller(summary, body, lastRealBySummary, now, windowMs) {
+  if (!isFillerBody(body)) return false
+  var last = lastRealBySummary ? lastRealBySummary[String(summary || "")] : undefined
+  return typeof last === "number" && now - last >= 0 && now - last <= windowMs
+}
+
 function isEphemeralApp(appName) {
   var name = String(appName || "")
   return name === "notify-send" || name === "omarchy-action"
@@ -454,6 +480,8 @@ if (typeof module !== "undefined") {
     summaryStartsWithGlyph: summaryStartsWithGlyph,
     shouldBypassDnd: shouldBypassDnd,
     isEphemeralApp: isEphemeralApp,
+    isFillerBody: isFillerBody,
+    isShadowFiller: isShadowFiller,
     stringHint: stringHint,
     glyphFromHints: glyphFromHints,
     execArgvFromHints: execArgvFromHints,

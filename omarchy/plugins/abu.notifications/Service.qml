@@ -150,7 +150,19 @@ Item {
     return transient || NotificationLogic.isEphemeralApp(String(notification.appName || ""))
   }
 
+  // Arrival time of the last real (non-filler) notification per title, used
+  // to drop the content-free companion some web apps send right after it.
+  property var lastRealBySummary: ({})
+
   function handleNotification(notification) {
+    var now = Date.now()
+    if (NotificationLogic.isShadowFiller(notification.summary, notification.body, lastRealBySummary, now, 3000)) {
+      notification.dismiss()
+      return
+    }
+    if (!NotificationLogic.isFillerBody(notification.body))
+      lastRealBySummary[String(notification.summary || "")] = now
+
     // Without `tracked = true` the Notification object is destroyed as soon
     // as this signal handler returns, which would null out the `ref` we just
     // captured for the popup card.
