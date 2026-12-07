@@ -3,3 +3,4 @@ updates/
 
 # desktop-mcp dependencies (installed by install.sh with npm ci)
 desktop-mcp/node_modules/
+omarchy/plugins/abu.agents/

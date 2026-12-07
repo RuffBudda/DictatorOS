@@ -1,0 +1,44 @@
+#!/bin/bash
+# abu.agents = Omarchy's agents panel (omarchy.agents) without the
+# "Make something cool" section. The panel has no setting for that section, so
+# this makes a fresh copy of Omarchy's plugin and changes one line. Run it again
+# after each Omarchy update (bin/dotfiles-check does), so the copy never goes
+# stale as the 4.5 copies did.
+#
+#   bin/agents-panel-clone          # refresh the copy
+#   bin/agents-panel-clone --check  # exit 1 if the copy is older than Omarchy's
+set -euo pipefail
+src=/usr/share/omarchy/shell/plugins/agents
+dst="$(dirname "$(dirname "$(readlink -f "$0")")")/omarchy/plugins/abu.agents"
+line='  readonly property bool starterShown: indexShown && starterAgentReady'
+stamp="$dst/.cloned-from"
+version=$(pacman -Q omarchy 2>/dev/null | cut -d' ' -f2)
+
+if [[ ${1:-} == --check ]]; then
+  [[ -f $stamp && $(cat "$stamp") == "$version" ]]
+  exit
+fi
+
+[[ -d $src ]] || { echo "agents-panel-clone: $src is missing" >&2; exit 1; }
+if ! grep -qxF "$line" "$src/Panel.qml"; then
+  echo "agents-panel-clone: Omarchy changed the panel; the copy was NOT refreshed." >&2
+  echo "  Use Omarchy's panel until this script is updated:" >&2
+  echo "  omarchy plugin enable omarchy.agents --after abu.agents && omarchy plugin disable abu.agents" >&2
+  exit 1
+fi
+
+tmp=$(mktemp -d "${dst%/*}/.abu.agents.XXXXXX")
+cp -aL "$src/." "$tmp/"
+sed -i "s|^${line}\$|  // DictatorOS: no \"Make something cool\" section (bin/agents-panel-clone).\n  readonly property bool starterShown: false|" "$tmp/Panel.qml"
+# The panel borrows two files from sibling plugins by relative path.
+sed -i 's|^import "\.\./panels/|import "file:///usr/share/omarchy/shell/plugins/panels/|' "$tmp/Panel.qml"
+if grep -q '^import "\.\.' "$tmp"/*.qml; then
+  echo "agents-panel-clone: a relative import is left; the copy was NOT refreshed." >&2; rm -rf "$tmp"; exit 1
+fi
+jq '.id = "abu.agents" | .name = "My Agents" | .barWidget.displayName = "My Agents"
+    | .omarchy = ((.omarchy // {}) + {clonedFrom: "omarchy.agents"}) | del(.omarchy.clonePaths)' \
+  "$src/manifest.json" >"$tmp/manifest.json"
+echo "$version" >"$tmp/.cloned-from"
+find "$tmp" -name __pycache__ -prune -exec rm -rf {} +
+rm -rf "$dst" && mv "$tmp" "$dst"
+echo "agents-panel-clone: abu.agents refreshed from omarchy $version"

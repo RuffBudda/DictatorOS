@@ -50,6 +50,11 @@ link omarchy/plugins/abu.stickynotes         ~/.config/omarchy/plugins/abu.stick
 link omarchy/plugins/abu.power             ~/.config/omarchy/plugins/abu.power
 link omarchy/plugins/abu.wallpaper-fade      ~/.config/omarchy/plugins/abu.wallpaper-fade
 link omarchy/plugins/abu.printjobs           ~/.config/omarchy/plugins/abu.printjobs
+# abu.agents is generated: Omarchy's agents panel without "Make something cool".
+"$DOT/bin/agents-panel-clone" --check || "$DOT/bin/agents-panel-clone" || echo "abu.agents was not refreshed (see above)"
+[[ -d $DOT/omarchy/plugins/abu.agents ]] && link omarchy/plugins/abu.agents ~/.config/omarchy/plugins/abu.agents
+# One OpenCode in the launcher (applications/opencode.desktop), not Omarchy 4.6's second one.
+rm -f ~/.local/share/applications/omarchy-agent-opencode.desktop
 link omarchy/plugins/abu.downloads           ~/.config/omarchy/plugins/abu.downloads
 link omarchy/plugins/abu.optimizer            ~/.config/omarchy/plugins/abu.optimizer
 link omarchy/plugins/abu.agent-desk           ~/.config/omarchy/plugins/abu.agent-desk

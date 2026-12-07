@@ -26,6 +26,9 @@ if [[ -n $changed ]]; then
     --exec omarchy-launch-floating-terminal-with-presentation "less -R $patch"
 fi
 
+# 2b. The agents panel copy follows Omarchy's version (install.sh refreshes it).
+"$DOT/bin/agents-panel-clone" --check || problems+=("The agents panel copy (abu.agents) is older than Omarchy's: run ~/dotfiles/bin/agents-panel-clone")
+
 # 3. Hyprland config still loads cleanly?
 errs=$(hyprctl configerrors 2>/dev/null | grep -v '^$' | head -3)
 [[ -n $errs ]] && problems+=("Hyprland config errors: $errs")

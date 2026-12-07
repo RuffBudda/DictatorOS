@@ -417,9 +417,10 @@ full list, run `omarchy menu keybindings --print`.
   - The `chromium/downloads-bridge` extension reads `chrome.downloads`. It sends the data to
     `bin/downloads-host` through native messaging.
   - After you install, close Chromium fully one time and start it again.
-- **AI agents** (`omarchy.agents`): Omarchy's panel. It shows the usage and the limits of
-  your AI coding subscriptions. `abu.agents` is the older DictatorOS panel. It is not in
-  use on 4.6.
+- **AI agents** (`abu.agents`): Omarchy's panel without the "Make something cool" section.
+  It shows the usage and the limits of your AI coding subscriptions.
+  `bin/agents-panel-clone` makes the copy from Omarchy's panel and changes one line.
+  `install.sh` makes the copy again after each Omarchy update.
 - **Print jobs** (`abu.printjobs`): The icon asks for the queue only while the print
   service runs. Omarchy 4.6 starts the print service when it is necessary.
 
