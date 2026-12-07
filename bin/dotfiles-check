@@ -30,13 +30,12 @@ fi
 errs=$(hyprctl configerrors 2>/dev/null | grep -v '^$' | head -3)
 [[ -n $errs ]] && problems+=("Hyprland config errors: $errs")
 
-# 4. System-level tweaks (YouTube block, battery, lid).
+# 4. System-level tweaks (YouTube block, lid).
 sys_reset=0
 [[ -f /etc/chromium/policies/managed/dotfiles.json ]] || sys_reset=1
-[[ -f /etc/udev/rules.d/90-dotfiles-battery.rules ]] || sys_reset=1
 [[ -f /etc/systemd/logind.conf.d/dotfiles-lid.conf ]] || sys_reset=1
 if (( sys_reset )); then
-  notify "System tweaks were reset by the update" "YouTube block / battery / lid. Click to re-apply (asks for your password)." \
+  notify "System tweaks were reset by the update" "YouTube block / lid. Click to re-apply (asks for your password)." \
     --exec omarchy-launch-floating-terminal-with-presentation "sudo $DOT/system/install.sh"
 fi
 

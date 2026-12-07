@@ -47,7 +47,7 @@
           "id": "abu.downloads"
         },
         {
-          "id": "abu.agents"
+          "id": "omarchy.agents"
         },
         {
           "id": "omarchy.bluetooth"
@@ -62,11 +62,10 @@
           "id": "omarchy.audio"
         },
         {
-          "id": "abu.monitor"
+          "id": "omarchy.monitor"
         },
         {
-          "id": "abu.power",
-          "showPercentage": true
+          "id": "omarchy.power"
         }
       ],
       "tray": []
@@ -85,11 +84,10 @@
     "almorus.workspace-apps",
     "rmarchei.openvpn",
     "rasp.power",
-    "omarchy.background",
-    "omarchy.agents"
+    "omarchy.background"
   ],
   "dock": {
-    "visibility": "hidden"
+    "visibility": "off"
   },
   "idle": {
     "lock": 0,
@@ -116,9 +114,6 @@
     },
     {
       "id": "abu.github-graph"
-    },
-    {
-      "id": "abu.agents"
     },
     {
       "id": "ruffbudda.whoop"

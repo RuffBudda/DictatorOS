@@ -6,7 +6,7 @@
 #     the firmware boot order.
 #  2, 3. (removed: Omarchy 4.6 draws the boot splash and the login screen itself)
 #  4. Chromium: block YouTube notifications, Claude extension, minimal toolbar,
-#     AI features off.  5. Battery: stop charging at ~80%.
+#     AI features off.  5. Battery: removes the pre-4.6 udev rule (Omarchy keeps the 80% limit).
 #  6. No automatic sleep (lid close ignored).  6b. Miracast firewall rules.
 #  6c. Bluetooth fix for the RTL8852BD (needs Lenovo's driver .exe in ~/Downloads).
 #  6d. Agent desktops (desktop-mcp): ydotool can write to /dev/uinput (your user only).
@@ -20,7 +20,6 @@ if [[ ${1:-} == --from-hook ]]; then
   ok=1
   [[ -f /etc/chromium/policies/managed/dotfiles.json ]] || ok=0
   [[ -f /etc/chromium/policies/managed/minimal.json && -f /etc/chromium/policies/managed/claude.json ]] || ok=0
-  [[ -f /etc/udev/rules.d/90-dotfiles-battery.rules ]] || ok=0
   [[ -f /etc/systemd/logind.conf.d/dotfiles-lid.conf ]] || ok=0
   ! command -v ufw >/dev/null || ufw status | grep -q 'miracast-rtsp' || ok=0
   grep -q '^interface_branding: DictatorOS' /boot/limine.conf 2>/dev/null || ok=0
@@ -204,19 +203,14 @@ cat >/etc/chromium/policies/managed/minimal.json <<'JSON'
 JSON
 echo "Chromium: Claude extension, minimal toolbar, AI features off"
 
-# ── 5. Battery: Lenovo Conservation mode (stops charging at ~80%) ─────
-# BAT1 offers charge_types "Fast Standard Long_Life"; Long_Life is Lenovo's
-# Conservation mode. Set it now and on every boot / battery re-detect. Only on
-# "add": writing charge_types emits a "change" uevent, so matching "change" here
-# loops forever (upowerd + udev pinned at high CPU).
-cat >/etc/udev/rules.d/90-dotfiles-battery.rules <<'RULES'
-ACTION=="add", SUBSYSTEM=="power_supply", KERNEL=="BAT*", ATTR{charge_types}=="*Long_Life*", ATTR{charge_types}="Long_Life"
-RULES
-for b in /sys/class/power_supply/BAT*; do
-  [[ -w $b/charge_types ]] && grep -q Long_Life "$b/charge_types" && echo Long_Life >"$b/charge_types"
-done
-udevadm control --reload-rules
-echo "Battery: $(cat /sys/class/power_supply/BAT*/charge_types 2>/dev/null | head -1)"
+# ── 5. Battery: Omarchy 4.6 keeps the 80% limit itself ─────────────
+# `omarchy-battery-limit on` (as your user) sets it through UPower. The udev
+# rule this script wrote before 4.6 did the same job; remove it.
+if [[ -f /etc/udev/rules.d/90-dotfiles-battery.rules ]]; then
+  rm -f /etc/udev/rules.d/90-dotfiles-battery.rules
+  udevadm control --reload-rules
+fi
+echo "Battery: $(cat /sys/class/power_supply/BAT*/charge_types 2>/dev/null | head -1) (limit: omarchy-battery-limit)"
 
 # ── 6. No automatic sleep: closing the lid does nothing (battery or AC) ──
 # Nothing else suspends automatically (Omarchy idle only locks).
@@ -311,7 +305,7 @@ Target = chromium
 Target = systemd
 
 [Action]
-Description = Re-applying dotfiles system settings (boot menu, Chromium, battery, lid…)
+Description = Re-applying dotfiles system settings (boot menu, Chromium, lid…)
 When = PostTransaction
 Exec = /usr/local/lib/dotfiles/system-install.sh --from-hook
 HOOK

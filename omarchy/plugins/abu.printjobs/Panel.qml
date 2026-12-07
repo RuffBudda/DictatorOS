@@ -7,7 +7,7 @@ import qs.Commons
 import qs.Ui
 
 // Print queue in the bar. The printer icon appears while CUPS has jobs
-// (`lpstat -o`, every 2 s) and opens a panel listing them: title, printer,
+// (`lpstat -o`, every 2 s while the print service runs) and opens a panel listing them: title, printer,
 // state, size and age, with pause/resume and cancel per job, cancel all, and
 // each printer's status. Job titles come from whatever sent them, so every
 // text here is plain text.
@@ -76,10 +76,13 @@ Panel {
 
   onOpenedChanged: { confirmCancelAll = 0; if (opened) refresh() }
 
-  // Bar icon: count queued jobs (lines of `lpstat -o`).
+  // Bar icon: count queued jobs (lines of `lpstat -o`). On Omarchy 4.6 the
+  // print service starts on demand and stops when idle; lpstat would start it
+  // and keep it up. Ask only while the service already runs: it stays up for
+  // as long as it has a job.
   Process {
     id: lpstat
-    command: ["lpstat", "-o"]
+    command: ["sh", "-c", "systemctl is-active -q cups.service && lpstat -o || true"]
     stdout: StdioCollector {
       onStreamFinished: root.queued = this.text.split("\n").filter(l => l.trim() !== "").length
     }

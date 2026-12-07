@@ -2,7 +2,7 @@
 
 <h1 align="center">DictatorOS</h1>
 
-![Omarchy 4.5](https://img.shields.io/badge/Omarchy-4.5-e5383b?style=flat-square&labelColor=0a0a0a) ![Hyprland 0.56 Lua](https://img.shields.io/badge/Hyprland-0.56%20(Lua)-e5383b?style=flat-square&labelColor=0a0a0a) ![Arch Linux](https://img.shields.io/badge/Arch-Linux-e5383b?style=flat-square&labelColor=0a0a0a&logo=archlinux&logoColor=e5383b) ![License: MIT](https://img.shields.io/badge/License-MIT-e5383b?style=flat-square&labelColor=0a0a0a) ![Floating windows: banned](https://img.shields.io/badge/floating%20windows-banned-e5383b?style=flat-square&labelColor=0a0a0a) ![Focus stealing: illegal](https://img.shields.io/badge/focus%20stealing-illegal-e5383b?style=flat-square&labelColor=0a0a0a) ![Colours: red and black](https://img.shields.io/badge/colours-red%20%26%20black-e5383b?style=flat-square&labelColor=0a0a0a)
+![Omarchy 4.6](https://img.shields.io/badge/Omarchy-4.6-e5383b?style=flat-square&labelColor=0a0a0a) ![Hyprland 0.56 Lua](https://img.shields.io/badge/Hyprland-0.56%20(Lua)-e5383b?style=flat-square&labelColor=0a0a0a) ![Arch Linux](https://img.shields.io/badge/Arch-Linux-e5383b?style=flat-square&labelColor=0a0a0a&logo=archlinux&logoColor=e5383b) ![License: MIT](https://img.shields.io/badge/License-MIT-e5383b?style=flat-square&labelColor=0a0a0a) ![Floating windows: banned](https://img.shields.io/badge/floating%20windows-banned-e5383b?style=flat-square&labelColor=0a0a0a) ![Focus stealing: illegal](https://img.shields.io/badge/focus%20stealing-illegal-e5383b?style=flat-square&labelColor=0a0a0a) ![Colours: red and black](https://img.shields.io/badge/colours-red%20%26%20black-e5383b?style=flat-square&labelColor=0a0a0a)
 
 > **By decree: an [Omarchy](https://omarchy.org) setup that takes no suggestions.** Windows
 > tile or face the consequences. The flag is red and black. One desktop spans every screen,
@@ -83,9 +83,9 @@
 
 <p align="center"><img src="docs/monitor-panel.png" alt="Monitor panel with brightness, text size, displays and per-screen scale" width="420"><br><em>The monitor panel in the bar: brightness, text size, screens, and scale and rotation for each screen</em></p>
 
-> DictatorOS uses Omarchy 4.5 (Hyprland 0.56, Lua configuration) on a Lenovo Legion 5 15AHP11
-> (AMD and NVIDIA). Most parts work on all Omarchy 4.5 computers. The battery limit and the
-> Bluetooth fix are only for Lenovo hardware.
+> DictatorOS uses Omarchy 4.6 (Hyprland, Lua configuration) on a Lenovo Legion 5 15AHP11
+> (AMD and NVIDIA). Most parts work on all Omarchy 4.6 computers. The
+> Bluetooth fix is only for Lenovo hardware.
 
 ---
 
@@ -135,9 +135,8 @@
 - **The wallpaper shows only on an empty desktop**: When a desktop has windows, the wallpaper
   is black. When the desktop is empty, the stripes come up from the bottom.
 - **A black bar**: The bar shows by default. Super+B hides it. It is opaque black with red
-  icons and a battery percentage. A bolt shows when the power cable is connected. The
-  monitor panel has a screen arranger, and scale and rotation for each screen. The
-  **AI agents** panel shows the usage and limits of your coding assistants.
+  icons. It is Omarchy's bar. The display, power and **AI agents** panels are Omarchy's
+  panels. There is no dock.
 - **Agent desktops**: AI agents (Claude, Codex, OpenCode) get their own tiled desktop. They do
   not move your pointer. Credentials are always hidden from them. When an agent needs you, a pill
   shows near the clock.
@@ -147,7 +146,7 @@
 
 ## Requirements
 
-- **Omarchy 4.5** (Arch Linux, Hyprland with the Lua configuration, the Omarchy shell).
+- **Omarchy 4.6** (Arch Linux, Hyprland with the Lua configuration, the Omarchy shell).
 - Clone the repository to **`~/dotfiles`**. The scripts and the key bindings use that path.
 - Packages (from the official Arch repositories):
   `ttf-jetbrains-mono mission-center nwg-displays openvpn networkmanager-openvpn`
@@ -201,18 +200,14 @@ It also sets up the folders and the skills for the AI agents:
      removes the submenu again.
    - The script puts Limine first in the firmware boot order.
    - To hide the menu, run `sudo BOOT_MENU=hidden BOOT_TIMEOUT=1 ~/dotfiles/system/install.sh`.
-2. A black Plymouth boot splash with no logo. The disk-unlock screen shows "enter password" in
-   dark red. When you type, it shows red ✱ stars without a box, as the lock screen does.
-3. An SDDM login screen that looks like the lock screen: a thin red clock, red stars and no box.
+2. and 3. Removed. Omarchy 4.6 draws the disk-unlock screen and the login screen itself.
+   `system/splash/install.sh` gives them the look of the lock screen (refer to
+   [Lock, login and boot](#lock-login-and-boot)).
 4. Chromium policies. They block YouTube notifications and install the Claude extension.
    They remove the bookmarks bar, the home button, the cast button and the new-tab cards. They
    set AI Mode, Gemini and Lens to off.
-5. The battery: Lenovo *Conservation mode*. The battery stops charging at about 80 %. The
-   script applies this again at each boot.
-   - The udev rule operates only on `add` events. A write to `charge_types` makes a `change`
-     event.
-   - A rule for `change` events makes a loop. The loop makes about 700 events per second.
-     udev and upowerd then use a full CPU core each, and the Wi-Fi throughput decreases by half.
+5. The battery: the script removes the udev rule that DictatorOS used before Omarchy 4.6.
+   Omarchy keeps the 80 % limit now. Run `omarchy-battery-limit on` one time as your user.
 6. No automatic sleep. When you close the lid, nothing occurs (on battery and on AC power).
    6b. Miracast. ufw opens DHCP, DNS and RTSP (TCP 7236) only to the Wi-Fi Direct link
        (`10.42.0.0/16`). Thus a TV can get an address and connect back for the stream.
@@ -238,7 +233,7 @@ Then do these steps:
 
 **`apps.sh`** (asks for your sudo password):
 
-- **Adds** Claude Desktop, Nautilus (the file manager), fwupd and Stremio (from the AUR). It does not add Obsidian. The
+- **Adds** Claude Desktop, fwupd and Stremio (from the AUR). It does not add Obsidian. The
   Obsidian features in this repository apply only if you install Obsidian yourself.
 - **Adds fonts**: Office fonts with the same metrics. These are Carlito for Calibri, Caladea
   for Cambria, and Liberation and Croscore for Arial, Times New Roman and Courier New. About 35
@@ -298,7 +293,7 @@ full list, run `omarchy menu keybindings --print`.
 | **Super+Left / Right** | A single window: move it to the left or right half (it continues to tile). With other windows: move it left or right. At the edge of the screen: move it to the next or previous screen. |
 | **Super+Up / Down** | A single window: move it to the top or bottom half. Windows side by side: put them one above the other (this window on top for Up, at the bottom for Down). Windows one above the other: move up or down. |
 | **Super+L** | Lock the screen |
-| **Super+E** | Open the file manager (Nautilus). This is the same as Super+Shift+F. |
+| **Super+E** | Open the file manager (Folio). This is the same as Super+Shift+F. |
 | **Super+V** | Show the clipboard history. Click an item to paste it. |
 | **Super+Shift+C** | Pick a colour from the screen. The HEX value goes to the clipboard. A notification shows HEX, RGB and HSL. |
 | **Ctrl+Shift+Esc** | Open the Task Manager (Mission Center). Super+Shift+T opens btop. |
@@ -353,11 +348,16 @@ full list, run `omarchy menu keybindings --print`.
   - The password field shows only on the main screen.
 - **On AC power, the screen stays on when it is locked.** On battery, it goes off after 5 s.
 - **Idle**: There is no screensaver, no automatic lock and no automatic sleep.
-- **Login screen** (SDDM, after you log out): The same thin red clock and red stars. Push
-  Enter.
-- **Disk unlock at boot** (Plymouth): Black. "enter password" shows in dark red until you
-  type. Then red stars show in the center, without a box. There is no clock, because
-  Plymouth scripts cannot read the time.
+- **Login screen** (after you log out) and **disk unlock at boot**: Omarchy 4.6 draws
+  the two screens from one file. `system/splash/` replaces that file.
+  - The screens show the thin red clock. A red star shows for each character that you type.
+    The disk-unlock screen shows "enter password" until you type.
+  - The clock stays on the screen until the desktop shows. There is no Omarchy logo.
+  - Shutdown and reboot show the DictatorOS crown.
+  - To install: `sudo ~/dotfiles/system/splash/install.sh boot`. To remove:
+    `sudo ~/dotfiles/system/splash/install.sh remove`.
+  - The script replaces a file only if it is the Omarchy 4.6.0 version. After an Omarchy
+    update that changes the file, Omarchy's screen shows and the script tells you.
 - **Boot menu** (Limine): A 10 s countdown, red on black, with the title "DictatorOS". Select
   DictatorOS or Windows. The menu does not show snapshots.
 - **Admin password prompts** use the standard Omarchy dialog.
@@ -378,13 +378,16 @@ full list, run `omarchy menu keybindings --print`.
 ### Bar and panels
 
 - The bar shows by default. **Super+B** hides it. It is opaque black with red icons. When it
-  shows, it pushes the windows down. The bar has an auto-hide function, but it is off
-  (`autoHide` in `abu.bar/Bar.qml`).
+  shows, it pushes the windows down. It is Omarchy's bar (`omarchy.bar`) with the
+  DictatorOS widget layout. A double-click on the bar changes its background (clear,
+  glassy, opaque). `abu.bar` is a copy of the Omarchy 4.5 bar. It does not load on 4.6 and
+  is not in use.
 - **Workspaces** (`abu.workspaces`): A copy of Omarchy's workspace numbers. A click on a
   different workspace goes to it. A click on the current workspace does not change its layout.
-- **Monitor panel** (`abu.monitor`): Brightness, text size, a screen map that you arrange
-  with the pointer, and scale and rotation for each screen. `bin/monitor-layout` writes
-  `hypr/displays.lua`.
+- **Display panel** (`omarchy.monitor`) and **power panel** (`omarchy.power`): Omarchy's
+  panels. `abu.monitor` and `abu.power` are the older DictatorOS panels. They are not in
+  use on 4.6.
+- **No dock**: `omarchy dock visibility off`.
 - **Notifications** have a ✕ close button.
 - **VPN panel** (`abu.openvpn`): OpenVPN profiles.
   - **Sign in to a VPN…** asks for a server, a username and a password, as the OpenVPN Connect
@@ -414,15 +417,11 @@ full list, run `omarchy menu keybindings --print`.
   - The `chromium/downloads-bridge` extension reads `chrome.downloads`. It sends the data to
     `bin/downloads-host` through native messaging.
   - After you install, close Chromium fully one time and start it again.
-- **AI agents** (`abu.agents`): One bar icon and one panel for your AI coding subscriptions
-  and usage.
-  - It reads the records that `omarchy-agent-usage-update` writes in
-    `~/.local/state/omarchy/agents/usage/`.
-  - It shows the limits, balances, accounts, and local token and session data for each agent.
-    The agents are Claude, Codex, Grok and others when their collectors are available.
-  - You can change the account and sign in from the panel.
-  - For more data, refer to
-    [`omarchy/plugins/abu.agents/README.md`](omarchy/plugins/abu.agents/README.md).
+- **AI agents** (`omarchy.agents`): Omarchy's panel. It shows the usage and the limits of
+  your AI coding subscriptions. `abu.agents` is the older DictatorOS panel. It is not in
+  use on 4.6.
+- **Print jobs** (`abu.printjobs`): The icon asks for the queue only while the print
+  service runs. Omarchy 4.6 starts the print service when it is necessary.
 
 ### Agent desktops
 
@@ -723,7 +722,7 @@ the names of other colours. `orange` and `brown` have no bright variant.
 
 ### Hardware (Lenovo Legion)
 
-- `system/install.sh` step 5 sets the battery Conservation mode with `charge_types = Long_Life`.
+- Battery: `omarchy-battery-limit on` keeps the 80 % limit (Lenovo Conservation mode).
 - **Bluetooth** (`system/bluetooth-rtl8852bd/`):
   - The Realtek RTL8852BD radio (USB `0bda:b853`, `rom_version 3`) has no firmware patch in
     linux-firmware. Thus, without the fix, `bluetoothctl` shows "No default controller
@@ -762,8 +761,8 @@ Omarchy updates cannot change your setup without your approval:
    - The script restores your version and sends you a notification.
    - To apply a change that you want, run `git -C ~/dotfiles apply updates/<file>.patch`.
 2. **System changes**: After the related updates, the pacman hook from `system/install.sh`
-   applies these settings again: the boot splash, the login screen, the YouTube block, the
-   battery limit and the lid setting.
+   applies these settings again: the boot menu, the YouTube block and the lid setting. A
+   second hook from `system/splash/install.sh` applies the login and unlock screens again.
 3. **Health checks**: The post-update check also gives warnings about Hyprland configuration
    errors and custom widgets that do not load. It also tells you if the unpatched Network
    Displays comes back.
@@ -797,10 +796,9 @@ Common changes:
 - `omarchy refresh hyprland` and `omarchy refresh shell` restore the Omarchy defaults.
 - To remove the system changes, do these steps:
   1. Delete `/etc/pacman.d/hooks/zz-dotfiles-system.hook`,
-     `/etc/sddm.conf.d/zz-dotfiles.conf`, `/etc/systemd/logind.conf.d/dotfiles-lid.conf`,
-     `/etc/udev/rules.d/90-dotfiles-battery.rules` and
+     `/etc/systemd/logind.conf.d/dotfiles-lid.conf` and
      `/etc/chromium/policies/managed/{dotfiles,claude,minimal}.json`.
-  2. Run `sudo plymouth-set-default-theme omarchy && sudo limine-mkinitcpio`.
+  2. Run `sudo ~/dotfiles/system/splash/install.sh remove`.
   3. Restore the Limine colours and the entry name from `/boot/limine.conf.bak.<timestamp>`.
   4. Remove `TARGET_OS_NAME` from `/etc/default/limine`.
   5. To show snapshots in the boot menu again, run `sudo systemctl enable --now limine-snapper-sync`.
