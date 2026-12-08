@@ -11,6 +11,9 @@
           "verticalFormat": "HH\n—\nmm"
         },
         {
+          "id": "abu.alarm"
+        },
+        {
           "id": "abu.agent-desk"
         },
         {
@@ -127,6 +130,9 @@
     },
     {
       "id": "abu.wallpaper-fade"
+    },
+    {
+      "id": "abu.alarm"
     }
   ],
   "version": 1

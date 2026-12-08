@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "abu.alarm",
+  "name": "Alarm",
+  "version": "1.0.0",
+  "author": "RuffBudda",
+  "license": "MIT",
+  "description": "Silent alarm beside the clock: when it goes off every screen turns red with \"I have things to do\" until dismissed. Saved to ~/.local/state/abu-alarm/alarm.json.",
+  "kinds": [
+    "service",
+    "bar-widget"
+  ],
+  "keepLoaded": true,
+  "entryPoints": {
+    "service": "Service.qml",
+    "barWidget": "BarWidget.qml"
+  },
+  "barWidget": {
+    "displayName": "Alarm",
+    "description": "Set a silent alarm that turns every screen red.",
+    "category": "Productivity",
+    "allowMultiple": false,
+    "defaultSection": "center"
+  }
+}
