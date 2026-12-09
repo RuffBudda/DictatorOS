@@ -251,8 +251,15 @@ o.bind("SUPER + B", "Show / hide top bar", "omarchy-toggle-bar")
 
 -- ── Screenshots (Windows: Win+Shift+S snip) ─────────────────────────────
 -- Was: Google Maps.
+-- Calls omasnap directly, not omarchy-capture-screenshot: since Omarchy 4.6
+-- that wrapper passes --notify, which swaps the preview (with its Edit
+-- button) for a toast whose Open/Edit buttons abu.notifications doesn't draw.
 hl.unbind("SUPER + SHIFT + S")
-o.bind("SUPER + SHIFT + S", "Screenshot region", "omarchy-capture-screenshot region")
+o.bind("SUPER + SHIFT + S", "Screenshot region", "omasnap region")
+hl.unbind("PRINT")
+o.bind("PRINT", "Screenshot", "omasnap")
+hl.unbind("SUPER + CTRL + ALT + C")
+o.bind("SUPER + CTRL + ALT + C", "Screenshot", "omasnap")
 
 -- ── Project / display mode (Windows: Win+P) ─────────────────────────────
 -- Was: Pseudo window.
