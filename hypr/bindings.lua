@@ -240,6 +240,13 @@ o.bind("SUPER + SHIFT + C", "Colour picker", bin .. "color-picker")
 -- btop (terminal) is on SUPER+SHIFT+T (Omarchy 4.5 moved it from SUPER+CTRL+T).
 o.bind("CTRL + SHIFT + ESCAPE", "Task Manager", { launch = "missioncenter" })
 
+-- ── T3 Code threads side by side ────────────────────────────────────────
+-- Each thread opens in its own tiled window (bin/t3-tile). In T3, mod+shift+c
+-- copies the thread reference; SUPER+ALT+T then opens it. The picker lists
+-- recent threads in a terminal tile.
+o.bind("SUPER + ALT + T", "T3 thread in a new tile", bin .. "t3-tile")
+o.bind("SUPER + SHIFT + ALT + T", "Pick a T3 thread for a new tile", bin .. "t3-tile --pick")
+
 -- ── Agent desktops: hard stop ───────────────────────────────────────────
 -- Kills every AI agent's desktop control (desktop-mcp) and refuses it until
 -- Resume in the bar's agent panel. Works when the bar is hidden or the mouse is busy.

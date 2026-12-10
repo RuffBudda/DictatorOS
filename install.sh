@@ -67,6 +67,7 @@ link fastfetch/config.jsonc                    ~/.config/fastfetch/config.jsonc
 link bin/fetch                                ~/.local/bin/fetch
 link bin/fetch                                ~/.local/bin/neofetch
 link bin/downloads-host                       ~/.local/bin/downloads-host
+link bin/t3-tile                              ~/.local/bin/t3-tile
 
 chmod +x "$DOT"/bin/*
 

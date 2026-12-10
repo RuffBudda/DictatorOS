@@ -7,6 +7,9 @@
 o.window({ tag = "floating-window" }, { float = false })
 o.window("org.omarchy.about", { float = false })
 o.window("steam", { float = false })
+-- T3 thread tiles (bin/t3-tile): Chromium --app windows and the thread picker.
+o.window("^chrome-127\\.0\\.0\\.1__.*-Default$", { float = false })
+o.window("dictatoros.t3-tile-pick", { float = false })
 
 -- Keep real dialogs floating (file chooser, save-as, portal prompts).
 o.window("xdg-desktop-portal-gtk", { float = true })

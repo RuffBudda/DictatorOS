@@ -66,6 +66,10 @@ class SettingsSync(unittest.TestCase):
             js = open(os.path.join(ext, cs["js"][0])).read()
             self.assertIn('"t3code:client-settings:v1"', js)
             # The settings string inside the script decodes back to the file's JSON.
+            self.assertEqual(manifest["content_scripts"][0]["css"], ["tile.css"])
+            css = open(os.path.join(ext, "tile.css")).read()
+            self.assertIn("--font-sans:", css)
+            self.assertIn("sans-serif !important", css)
             literal = re.search(r'setItem\((".*?"), (".*")\) \}', js).group(2)
             self.assertEqual(json.loads(json.loads(literal)),
                              {"fontSizeInterface": 16, "note": "a'b\"c</script>"})

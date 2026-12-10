@@ -29,6 +29,7 @@ DB_FILE = os.path.join(T3_USERDATA, "statev2.sqlite")
 STATE = os.path.join(HOME, ".local", "state")
 PROFILE = os.path.join(STATE, "t3-tiles")
 EXT_DIR = os.path.join(STATE, "t3-tiles-settings-ext")
+LOG_FILE = os.path.join(STATE, "t3-tiles.log")
 SETTINGS_KEY = "t3code:client-settings:v1"
 
 _UUID = r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"
@@ -36,6 +37,17 @@ _THREAD = rf"(?:{_UUID}|thread:[A-Za-z0-9_.:%-]+)"
 _MD_LINK = re.compile(r"^\[[^\]]*\]\((.+)\)$")
 _T3_LINK = re.compile(rf"^t3-thread://v2/({_UUID})/({_THREAD})$")
 _HTTP = re.compile(rf"^https?://[^/]+/({_UUID})/([^/?#]+)/?(?:[?#].*)?$")
+
+
+# The Omarchy T3 theme's CSS sets every font to monospace. The desktop window shows T3's
+# own fonts, and that is the look wanted in tiles too, so tiles put T3's defaults back.
+# !important beats the theme's plain custom-property declarations, whatever the order.
+TILE_CSS = """:root, :root.dark {
+  --font-sans: -apple-system, BlinkMacSystemFont, "Inter Variable", "Segoe UI", system-ui, sans-serif !important;
+  --font-mono: ui-monospace, "SF Mono", "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace !important;
+  --default-font-family: var(--font-sans) !important;
+}
+"""
 
 
 class ThreadListUnavailable(Exception):
@@ -84,6 +96,7 @@ def write_settings_extension(settings_file, ext_dir):
         "content_scripts": [{
             "matches": [BASE + "/*"],
             "js": ["settings.js"],
+            "css": ["tile.css"],
             "run_at": "document_start",
         }],
     }
@@ -94,7 +107,9 @@ def write_settings_extension(settings_file, ext_dir):
               f"{json.dumps(settings)}) }} catch (e) {{}}\n")
     except (OSError, ValueError):
         js = "// No desktop settings found; T3 keeps this tile's own settings.\n"
-    for name, body in (("manifest.json", json.dumps(manifest, indent=2)), ("settings.js", js)):
+    files = (("manifest.json", json.dumps(manifest, indent=2)), ("settings.js", js),
+             ("tile.css", TILE_CSS))
+    for name, body in files:
         tmp = os.path.join(ext_dir, name + ".tmp")
         with open(tmp, "w") as f:
             f.write(body)
@@ -103,11 +118,11 @@ def write_settings_extension(settings_file, ext_dir):
 
 def open_tile(url):
     write_settings_extension(SETTINGS_FILE, EXT_DIR)
-    subprocess.Popen(
-        ["chromium", f"--user-data-dir={PROFILE}", f"--load-extension={EXT_DIR}", f"--app={url}"],
-        stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-        start_new_session=True,
-    )
+    with open(LOG_FILE, "ab") as log:
+        subprocess.Popen(
+            ["chromium", f"--user-data-dir={PROFILE}", f"--load-extension={EXT_DIR}", f"--app={url}"],
+            stdin=subprocess.DEVNULL, stdout=log, stderr=log, start_new_session=True,
+        )
 
 
 def notify(msg):
