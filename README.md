@@ -456,9 +456,9 @@ each one live. The main T3 window is not changed.
 When a Claude thread finishes a turn, Claude's Stop hook can send the reply to Telegram.
 It does that only in Away mode, so the phone stays quiet while you are at the laptop.
 
-- **Turn it on when you leave** and off when you are back: click the bell in the bar or
-  press **Super+Alt+A**. A lit bell means Away mode is on; a dim, crossed-out bell means it
-  is off. From a terminal: `telegram-away on`, `off`, `toggle` or `status`.
+- **Turn it on when you leave** and off when you are back: click the Telegram logo left of
+  the clock or press **Super+Alt+A**. A lit logo means Away mode is on; a dim one means it
+  is off. Both T3 icons in the bar hide while T3 Code is closed. From a terminal: `telegram-away on`, `off`, `toggle` or `status`.
 - **Turns that finish while Away mode is off are not sent later.** Away mode stays as you
   left it across a restart.
 - **Replies work in both modes.** Reply to a Telegram message, or use `/threads`, `/to`,

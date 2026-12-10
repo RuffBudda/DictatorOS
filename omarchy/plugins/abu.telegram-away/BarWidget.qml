@@ -2,13 +2,15 @@ import QtQuick
 import qs.Commons
 import qs.Ui
 
-// Bell for Telegram Away mode. Lit: away, Claude's finished turns go to
-// Telegram. Dim and crossed out: at the laptop, Telegram stays quiet.
+// Telegram logo for Away mode. Lit: away, Claude's finished turns go to
+// Telegram. Dim: at the laptop, Telegram stays quiet. Hidden while T3 is closed.
 // Click switches it; the service holds the state.
 BarWidget {
   id: root
   moduleName: "abu.telegram-away"
-  implicitWidth: button.implicitWidth
+  property bool t3Up: service ? service.t3Up : false
+  visible: t3Up
+  implicitWidth: t3Up ? button.implicitWidth : 0
   implicitHeight: button.implicitHeight
 
   readonly property var service: bar && bar.shell ? bar.shell.serviceFor("abu.telegram-away") : null
@@ -20,7 +22,7 @@ BarWidget {
     id: button
     anchors.fill: parent
     bar: root.bar
-    text: root.away ? "\u{F009A}" : "\u{F009B}"
+    text: "\u{F2C6}"
     active: root.away
     dimmed: !root.away
     tooltipText: root.away ? strings.t("tooltip.on") : strings.t("tooltip.off")

@@ -5,7 +5,7 @@
   "version": "1.0.0",
   "author": "RuffBudda",
   "license": "MIT",
-  "description": "Bell in the bar for Telegram Away mode: lit while Claude's finished turns go to Telegram, dim and crossed out while they don't. Click (or Super+Alt+A) to switch. State: ~/.local/state/telegram-notify/away.",
+  "description": "Telegram logo in the bar for Telegram Away mode: lit while Claude's finished turns go to Telegram, dim while they don't. Click (or Super+Alt+A) to switch. State: ~/.local/state/telegram-notify/away.",
   "kinds": [
     "service",
     "bar-widget"
@@ -20,6 +20,6 @@
     "description": "Turn Telegram notifications on while you're away.",
     "category": "Productivity",
     "allowMultiple": false,
-    "defaultSection": "right"
+    "defaultSection": "center"
   }
 }

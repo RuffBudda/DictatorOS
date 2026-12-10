@@ -87,4 +87,20 @@ Item {
   }
 
   Process { id: opener }
+
+  // T3 Code's server lives inside the desktop app, so 127.0.0.1:3773 listening
+  // means T3 is open. The bar widget hides itself while it isn't.
+  property bool t3Up: false
+  Timer {
+    interval: 5000
+    running: true
+    repeat: true
+    triggeredOnStart: true
+    onTriggered: if (!t3Probe.running) t3Probe.running = true
+  }
+  Process {
+    id: t3Probe
+    command: ["sh", "-c", "ss -Htln 'sport = :3773' | grep -q ."]
+    onExited: function(exitCode) { root.t3Up = exitCode === 0 }
+  }
 }

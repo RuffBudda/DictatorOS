@@ -11,7 +11,10 @@ import qs.Ui
 BarWidget {
   id: root
   moduleName: "abu.t3-orch"
-  implicitWidth: button.implicitWidth
+  property bool t3Up: service ? service.t3Up : false
+  visible: t3Up
+  onT3UpChanged: if (!t3Up) root.close()
+  implicitWidth: t3Up ? button.implicitWidth : 0
   implicitHeight: button.implicitHeight
 
   readonly property var service: bar && bar.shell ? bar.shell.serviceFor("abu.t3-orch") : null
