@@ -50,6 +50,10 @@ link omarchy/plugins/abu.stickynotes         ~/.config/omarchy/plugins/abu.stick
 link omarchy/plugins/abu.power             ~/.config/omarchy/plugins/abu.power
 link omarchy/plugins/abu.wallpaper-fade      ~/.config/omarchy/plugins/abu.wallpaper-fade
 link omarchy/plugins/abu.printjobs           ~/.config/omarchy/plugins/abu.printjobs
+# Telegram: Claude's Stop hook, its formatter and the reply listener. Credentials stay in ~/.config/telegram-notify.env.
+link claude/hooks/telegram-notify.sh            ~/.claude/hooks/telegram-notify.sh
+link claude/hooks/telegram-format.py            ~/.claude/hooks/telegram-format.py
+link claude/hooks/telegram-listener.py          ~/.claude/hooks/telegram-listener.py
 # abu.agents is generated: Omarchy's agents panel without "Make something cool".
 "$DOT/bin/agents-panel-clone" --check || "$DOT/bin/agents-panel-clone" || echo "abu.agents was not refreshed (see above)"
 [[ -d $DOT/omarchy/plugins/abu.agents ]] && link omarchy/plugins/abu.agents ~/.config/omarchy/plugins/abu.agents
@@ -191,6 +195,25 @@ OnUnitActiveSec=10min
 WantedBy=timers.target
 UNIT
 systemctl --user daemon-reload 2>/dev/null && systemctl --user enable --now agent-idle-stop.timer >/dev/null 2>&1 || true
+
+# ── Telegram reply listener: routes Telegram replies back to T3 threads ──
+cat >"$UNITS/telegram-claude-listener.service" <<UNIT
+[Unit]
+Description=Forward Telegram replies to T3 Code threads as prompts
+After=network-online.target
+
+[Service]
+ExecStart=$DOT/claude/hooks/telegram-listener.py
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=default.target
+UNIT
+systemctl --user daemon-reload 2>/dev/null || true
+systemctl --user enable telegram-claude-listener.service >/dev/null 2>&1 || true
+systemctl --user try-restart telegram-claude-listener.service 2>/dev/null || true
 
 # ── Chromium: tabs on the left + black search-only new tab page ──
 # (Colours come from the Red theme's chromium.theme; policies from system/install.sh.)
