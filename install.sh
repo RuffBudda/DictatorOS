@@ -51,6 +51,7 @@ link omarchy/plugins/abu.power             ~/.config/omarchy/plugins/abu.power
 link omarchy/plugins/abu.wallpaper-fade      ~/.config/omarchy/plugins/abu.wallpaper-fade
 link omarchy/plugins/abu.printjobs           ~/.config/omarchy/plugins/abu.printjobs
 link omarchy/plugins/abu.telegram-away      ~/.config/omarchy/plugins/abu.telegram-away
+link omarchy/plugins/abu.t3-orch            ~/.config/omarchy/plugins/abu.t3-orch
 # Telegram: Claude's Stop hook, its formatter and the reply listener. Credentials stay in ~/.config/telegram-notify.env.
 link claude/hooks/telegram-notify.sh            ~/.claude/hooks/telegram-notify.sh
 link claude/hooks/telegram-format.py            ~/.claude/hooks/telegram-format.py

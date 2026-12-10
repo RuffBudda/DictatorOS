@@ -470,6 +470,19 @@ It does that only in Away mode, so the phone stays quiet while you are at the la
   outside this repo.
 - Only Claude threads notify. Codex and OpenCode threads do not.
 
+### T3 orchestration view
+
+A robot in the bar shows how many T3 Code delegates (Codex, OpenCode or Claude threads that
+another thread handed work to) are running now. It is dim when none are.
+
+- **Click it** for the threads active in the last 24 hours, newest first, with their
+  delegates nested under them. Each row shows the model and the status: running (with a
+  dot), failed, done, stopped or idle.
+- **Click a row** to open that thread in its own window (`t3-window`).
+- It reads T3's database read-only through `bin/t3-orch` (`t3-orch count`,
+  `t3-orch tree [--hours N]`, JSON out). The count is checked every 10 seconds, and the
+  panel refreshes every 3 seconds while it is open.
+
 ### Agent desktops
 
 `desktop-mcp/` is an MCP server. It lets AI agents see and use the desktop. `install.sh`

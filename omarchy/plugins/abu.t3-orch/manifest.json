@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "abu.t3-orch",
+  "name": "T3 Orchestration",
+  "version": "1.0.0",
+  "author": "RuffBudda",
+  "license": "MIT",
+  "description": "How many T3 Code delegates are running, and a tree of today's threads with each delegate's model and status. Click a row to open that thread in its own window. Reads T3's database read-only through bin/t3-orch.",
+  "kinds": [
+    "service",
+    "bar-widget"
+  ],
+  "keepLoaded": true,
+  "entryPoints": {
+    "service": "Service.qml",
+    "barWidget": "BarWidget.qml"
+  },
+  "barWidget": {
+    "displayName": "T3 Orchestration",
+    "description": "Running T3 delegates, their models and status.",
+    "category": "Productivity",
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}
