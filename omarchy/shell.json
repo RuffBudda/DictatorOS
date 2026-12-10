@@ -23,7 +23,17 @@
           "id": "omarchy.system-update"
         }
       ],
-      "centerBegin": [],
+      "centerBegin": [
+        {
+          "id": "abu.telegram-away"
+        },
+        {
+          "id": "abu.t3-orch"
+        },
+        {
+          "id": "abu.git-unmerged"
+        }
+      ],
       "centerEnd": [],
       "left": [
         {
@@ -50,7 +60,12 @@
           "id": "abu.downloads"
         },
         {
-          "id": "abu.agents"
+          "id": "abu.agents",
+          "providers": {
+            "openrouter": {
+              "enabled": false
+            }
+          }
         },
         {
           "id": "omarchy.bluetooth"
@@ -59,11 +74,11 @@
           "id": "omarchy.network"
         },
         {
+          "alwaysShow": true,
           "id": "omarchy.indicators",
           "items": [
             "Dnd"
-          ],
-          "alwaysShow": true
+          ]
         },
         {
           "id": "omarchy.mv7plus"
