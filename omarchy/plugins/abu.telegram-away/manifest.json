@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "abu.telegram-away",
+  "name": "Telegram Away",
+  "version": "1.0.0",
+  "author": "RuffBudda",
+  "license": "MIT",
+  "description": "Bell in the bar for Telegram Away mode: lit while Claude's finished turns go to Telegram, dim and crossed out while they don't. Click (or Super+Alt+A) to switch. State: ~/.local/state/telegram-notify/away.",
+  "kinds": [
+    "service",
+    "bar-widget"
+  ],
+  "keepLoaded": true,
+  "entryPoints": {
+    "service": "Service.qml",
+    "barWidget": "BarWidget.qml"
+  },
+  "barWidget": {
+    "displayName": "Telegram Away",
+    "description": "Turn Telegram notifications on while you're away.",
+    "category": "Productivity",
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}

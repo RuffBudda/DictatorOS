@@ -307,6 +307,7 @@ full list, run `omarchy menu keybindings --print`.
 | **Fn+F12** | Open the calculator (XF86Calculator → `omacalc`) |
 | **Super+Alt+T** | Open the T3 Code thread on the clipboard in a new window. In T3, Mod+Shift+C copies the thread reference. |
 | **Super+Shift+Alt+T** | Pick a recent T3 Code thread from a list and open it in a new window. Enter opens it; Esc cancels. |
+| **Super+Alt+A** | Turn Telegram Away mode on or off. While it is on, Claude's finished turns are sent to Telegram. |
 
 ## Features in detail
 
@@ -449,6 +450,25 @@ each one live. The main T3 window is not changed.
   window. The pairing lasts 30 days; after that, pair again.
 - **Memory**: two windows of one long thread use about 660 MB together.
 - T3 Code must be running. If it is not, a notification says so.
+
+### Telegram Away mode
+
+When a Claude thread finishes a turn, Claude's Stop hook can send the reply to Telegram.
+It does that only in Away mode, so the phone stays quiet while you are at the laptop.
+
+- **Turn it on when you leave** and off when you are back: click the bell in the bar or
+  press **Super+Alt+A**. A lit bell means Away mode is on; a dim, crossed-out bell means it
+  is off. From a terminal: `telegram-away on`, `off`, `toggle` or `status`.
+- **Turns that finish while Away mode is off are not sent later.** Away mode stays as you
+  left it across a restart.
+- **Replies work in both modes.** Reply to a Telegram message, or use `/threads`, `/to`,
+  `/new` and `/clear`, and the listener service (`telegram-claude-listener`) passes it to
+  the T3 thread.
+- **Where things live:** the hook, its formatter and the listener are in `claude/hooks/`,
+  linked into `~/.claude/hooks/`. The state is `~/.local/state/telegram-notify/away` (the
+  file exists = on). The bot token and chat ID stay in `~/.config/telegram-notify.env`,
+  outside this repo.
+- Only Claude threads notify. Codex and OpenCode threads do not.
 
 ### Agent desktops
 

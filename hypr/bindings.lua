@@ -246,6 +246,7 @@ o.bind("CTRL + SHIFT + ESCAPE", "Task Manager", { launch = "missioncenter" })
 -- recent threads in a terminal window.
 o.bind("SUPER + ALT + T", "T3 thread in a new window", bin .. "t3-window")
 o.bind("SUPER + SHIFT + ALT + T", "Pick a T3 thread for a new window", bin .. "t3-window --pick")
+o.bind("SUPER + ALT + A", "Telegram Away mode on/off", bin .. "telegram-away toggle")
 
 -- ── Agent desktops: hard stop ───────────────────────────────────────────
 -- Kills every AI agent's desktop control (desktop-mcp) and refuses it until
