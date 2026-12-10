@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
-"""Open a T3 Code thread in its own Hyprland tile.
+"""Open a T3 Code thread in its own window.
 
-  t3-tile [REF]     REF: a thread id, a t3-thread:// link (as "copy thread reference",
+  t3-window [REF]     REF: a thread id, a t3-thread:// link (as "copy thread reference",
                     mod+shift+c in T3, copies it) or a 127.0.0.1:3773 URL.
                     Without REF, the clipboard is used.
-  t3-tile --pick    Pick a recent thread in fzf (in a terminal tile) and open it.
+  t3-window --pick  Pick a recent thread in fzf (in a terminal window) and open it.
 
-A tile is a Chromium --app window with its own profile (~/.local/state/t3-tiles), so its
+A thread window is a Chromium --app window with its own profile
+(~/.local/state/t3-windows), so its
 sidebar state is separate from the main T3 window. At each launch the desktop's look
-settings (~/.t3/userdata/client-settings.json) are copied into the tile profile, so tiles
-look like the desktop app. The tile profile is paired with T3 once (see README).
+settings (~/.t3/userdata/client-settings.json) are copied into that profile, so thread
+windows look like the desktop app. The profile is paired with T3 once (see README).
 """
 import json
 import os
@@ -28,9 +29,9 @@ ENV_FILE = os.path.join(T3_USERDATA, "environment-id")
 SETTINGS_FILE = os.path.join(T3_USERDATA, "client-settings.json")
 DB_FILE = os.path.join(T3_USERDATA, "statev2.sqlite")
 STATE = os.path.join(HOME, ".local", "state")
-PROFILE = os.path.join(STATE, "t3-tiles")
-EXT_DIR = os.path.join(STATE, "t3-tiles-settings-ext")
-LOG_FILE = os.path.join(STATE, "t3-tiles.log")
+PROFILE = os.path.join(STATE, "t3-windows")
+EXT_DIR = os.path.join(STATE, "t3-windows-settings-ext")
+LOG_FILE = os.path.join(STATE, "t3-windows.log")
 SETTINGS_KEY = "t3code:client-settings:v1"
 
 _UUID = r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"
@@ -41,9 +42,9 @@ _HTTP = re.compile(rf"^https?://[^/]+/({_UUID})/([^/?#]+)/?(?:[?#].*)?$")
 
 
 # The Omarchy T3 theme's CSS sets every font to monospace. The desktop window shows T3's
-# own fonts, and that is the look wanted in tiles too, so tiles put T3's defaults back.
+# own fonts, and that is the look wanted in thread windows too, so they put T3's defaults back.
 # !important beats the theme's plain custom-property declarations, whatever the order.
-TILE_CSS = """:root, :root.dark {
+WINDOW_CSS = """:root, :root.dark {
   --font-sans: -apple-system, BlinkMacSystemFont, "Inter Variable", "Segoe UI", system-ui, sans-serif !important;
   --font-mono: ui-monospace, "SF Mono", "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace !important;
   --default-font-family: var(--font-sans) !important;
@@ -87,19 +88,19 @@ def server_up(base=BASE, timeout=1.0):
 
 
 def write_settings_extension(settings_file, ext_dir):
-    """Write an MV3 extension that copies the desktop's look settings into the tile's
-    localStorage before T3 starts. Without a settings file the script does nothing.
+    """Write an MV3 extension that copies the desktop's look settings into the thread
+    window's localStorage before T3 starts. Without a settings file the script does nothing.
     Returns True when settings.js changed. Chromium reads the extension only when the
-    tile profile starts, so a change reaches tiles after every tile is closed."""
+    profile starts, so a change reaches thread windows after all of them are closed."""
     os.makedirs(ext_dir, exist_ok=True)
     manifest = {
         "manifest_version": 3,
-        "name": "T3 tile settings",
+        "name": "T3 thread window settings",
         "version": "1",
         "content_scripts": [{
             "matches": [BASE + "/*"],
             "js": ["settings.js"],
-            "css": ["tile.css"],
+            "css": ["window.css"],
             "run_at": "document_start",
         }],
     }
@@ -109,14 +110,14 @@ def write_settings_extension(settings_file, ext_dir):
         js = (f"try {{ localStorage.setItem({json.dumps(SETTINGS_KEY)}, "
               f"{json.dumps(settings)}) }} catch (e) {{}}\n")
     except (OSError, ValueError):
-        js = "// No desktop settings found; T3 keeps this tile's own settings.\n"
+        js = "// No desktop settings found; T3 keeps this window's own settings.\n"
     try:
         with open(os.path.join(ext_dir, "settings.js")) as f:
             changed = f.read() != js
     except OSError:
         changed = True
     files = (("manifest.json", json.dumps(manifest, indent=2)), ("settings.js", js),
-             ("tile.css", TILE_CSS))
+             ("window.css", WINDOW_CSS))
     for name, body in files:
         # A temporary file of its own per write: two launches at once must not collide.
         fd, tmp = tempfile.mkstemp(dir=ext_dir, prefix=f".{name}.")
@@ -137,10 +138,10 @@ def _profile_running():
     return os.path.lexists(os.path.join(PROFILE, "SingletonLock"))
 
 
-def open_tile(url):
+def open_window(url):
     running = _profile_running()
     if write_settings_extension(SETTINGS_FILE, EXT_DIR) and running:
-        notify("T3 settings changed: close every tile to apply them")
+        notify("T3 settings changed: close every thread window to apply them")
     with open(LOG_FILE, "ab") as log:
         subprocess.Popen(
             ["chromium", f"--user-data-dir={PROFILE}", f"--load-extension={EXT_DIR}", f"--app={url}"],
@@ -151,7 +152,7 @@ def open_tile(url):
 def notify(msg):
     print(msg, file=sys.stderr)
     try:
-        subprocess.run(["notify-send", "T3 tile", msg], check=False)
+        subprocess.run(["notify-send", "T3 window", msg], check=False)
     except OSError:
         pass
 
@@ -202,9 +203,9 @@ def _open_thread(env, thread_id):
         notify("T3 Code is not running")
         return 1
     try:
-        open_tile(build_url(env, thread_id))
+        open_window(build_url(env, thread_id))
     except OSError as e:
-        notify(f"Could not open the tile: {e}")
+        notify(f"Could not open the window: {e}")
         return 1
     return 0
 
@@ -249,7 +250,7 @@ def _pick_inline():
 
 def main(argv):
     if argv[:1] == ["--pick"]:
-        os.execvp("xdg-terminal-exec", ["xdg-terminal-exec", "--app-id=dictatoros.t3-tile-pick",
+        os.execvp("xdg-terminal-exec", ["xdg-terminal-exec", "--app-id=dictatoros.t3-window-pick",
                                         "-e", os.path.abspath(__file__), "--pick-inline"])
     if argv[:1] == ["--pick-inline"]:
         return _pick_inline()

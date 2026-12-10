@@ -241,11 +241,11 @@ o.bind("SUPER + SHIFT + C", "Colour picker", bin .. "color-picker")
 o.bind("CTRL + SHIFT + ESCAPE", "Task Manager", { launch = "missioncenter" })
 
 -- ── T3 Code threads side by side ────────────────────────────────────────
--- Each thread opens in its own tiled window (bin/t3-tile). In T3, mod+shift+c
+-- Each thread opens in its own window (bin/t3-window). In T3, mod+shift+c
 -- copies the thread reference; SUPER+ALT+T then opens it. The picker lists
--- recent threads in a terminal tile.
-o.bind("SUPER + ALT + T", "T3 thread in a new tile", bin .. "t3-tile")
-o.bind("SUPER + SHIFT + ALT + T", "Pick a T3 thread for a new tile", bin .. "t3-tile --pick")
+-- recent threads in a terminal window.
+o.bind("SUPER + ALT + T", "T3 thread in a new window", bin .. "t3-window")
+o.bind("SUPER + SHIFT + ALT + T", "Pick a T3 thread for a new window", bin .. "t3-window --pick")
 
 -- ── Agent desktops: hard stop ───────────────────────────────────────────
 -- Kills every AI agent's desktop control (desktop-mcp) and refuses it until

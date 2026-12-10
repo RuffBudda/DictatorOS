@@ -54,7 +54,7 @@
 > 16. **Political discussion is banned on this machine.** We did not invent this policy; we
 >     found it in the chef's other restaurant, where it was served to the staff in 2021.
 >     It is the one recipe of his we kept, and the only one that suits a dictatorship.
-> 17. **Threads shall stand side by side.** Each T3 Code thread may take a tile of its own;
+> 17. **Threads shall stand side by side.** Each T3 Code thread may take a window of its own;
 >     none shall wait behind another's tab.
 > 17. **The state has hired help.** Agents of Claude, Codex and OpenCode now serve the
 >     Leader, each confined to a desktop of its own. They may not touch the Leader's mouse,
@@ -305,8 +305,8 @@ full list, run `omarchy menu keybindings --print`.
 | **Super+B** | Hide or show the top bar (it shows by default) |
 | **Super+M** | Open the sticky notes panel |
 | **Fn+F12** | Open the calculator (XF86Calculator → `omacalc`) |
-| **Super+Alt+T** | Open the T3 Code thread on the clipboard in a new tile. In T3, Mod+Shift+C copies the thread reference. |
-| **Super+Shift+Alt+T** | Pick a recent T3 Code thread from a list and open it in a new tile. Enter opens it; Esc cancels. |
+| **Super+Alt+T** | Open the T3 Code thread on the clipboard in a new window. In T3, Mod+Shift+C copies the thread reference. |
+| **Super+Shift+Alt+T** | Pick a recent T3 Code thread from a list and open it in a new window. Enter opens it; Esc cancels. |
 
 ## Features in detail
 
@@ -430,24 +430,24 @@ full list, run `omarchy menu keybindings --print`.
 
 ### T3 Code threads side by side
 
-`bin/t3-tile` opens one T3 Code thread in its own window. The window tiles like any other
-window, so two or more threads can stand side by side. You can type in each one and watch
+`bin/t3-window` opens one T3 Code thread in its own window, beside your other windows,
+so two or more threads can stand side by side. You can type in each one and watch
 each one live. The main T3 window is not changed.
 
 - **Super+Alt+T** opens the thread on the clipboard. In T3, press Mod+Shift+C to copy the
   thread reference first. A thread ID, a `t3-thread://` link or a `127.0.0.1:3773` URL
-  also works: `t3-tile <ref>`.
+  also works: `t3-window <ref>`.
 - **Super+Shift+Alt+T** shows the 50 most recent threads (not archived, not subagent
-  threads) in a terminal tile. It reads T3's database in read-only mode.
-- **A tile is a Chromium app window** with its own profile, `~/.local/state/t3-tiles`. Its
+  threads) in a terminal window. It reads T3's database in read-only mode.
+- **A thread window is a Chromium app window** with its own profile, `~/.local/state/t3-windows`. Its
   sidebar and panel state are separate from the main window. At each launch, the
-  desktop's settings (`~/.t3/userdata/client-settings.json`) are copied into the tile.
-  Tiles use T3's own fonts, as the desktop window does, not the monospace font that the
+  desktop's settings (`~/.t3/userdata/client-settings.json`) are copied into it.
+  Thread windows use T3's own fonts, as the desktop window does, not the monospace font that the
   Omarchy T3 theme sets.
-- **Pair the tile profile once.** The first tile shows "Pair with this environment". Run
+- **Pair once.** The first thread window shows "Pair with this environment". Run
   `t3 auth pairing create --base-url http://127.0.0.1:3773` and open the pair link in that
-  tile. The pairing lasts 30 days; after that, pair again.
-- **Memory**: two tiles of one long thread use about 660 MB together.
+  window. The pairing lasts 30 days; after that, pair again.
+- **Memory**: two windows of one long thread use about 660 MB together.
 - T3 Code must be running. If it is not, a notification says so.
 
 ### Agent desktops

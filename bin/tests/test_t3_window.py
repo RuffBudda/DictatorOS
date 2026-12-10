@@ -1,8 +1,8 @@
 import importlib.machinery, importlib.util, json, os, re, sqlite3, tempfile, unittest
 
-_path = os.path.join(os.path.dirname(__file__), "..", "t3-tile")
-_loader = importlib.machinery.SourceFileLoader("t3_tile", _path)
-_spec = importlib.util.spec_from_loader("t3_tile", _loader)
+_path = os.path.join(os.path.dirname(__file__), "..", "t3-window")
+_loader = importlib.machinery.SourceFileLoader("t3_window", _path)
+_spec = importlib.util.spec_from_loader("t3_window", _loader)
 t = importlib.util.module_from_spec(_spec)
 _loader.exec_module(t)
 
@@ -71,8 +71,8 @@ class SettingsSync(unittest.TestCase):
             js = read(os.path.join(ext, cs["js"][0]))
             self.assertIn('"t3code:client-settings:v1"', js)
             # The settings string inside the script decodes back to the file's JSON.
-            self.assertEqual(manifest["content_scripts"][0]["css"], ["tile.css"])
-            css = read(os.path.join(ext, "tile.css"))
+            self.assertEqual(manifest["content_scripts"][0]["css"], ["window.css"])
+            css = read(os.path.join(ext, "window.css"))
             self.assertIn("--font-sans:", css)
             self.assertIn("sans-serif !important", css)
             literal = re.search(r'setItem\((".*?"), (".*")\) \}', js).group(2)
@@ -171,7 +171,7 @@ class SettingsSyncEdges(unittest.TestCase):
             for th in threads:
                 th.join()
             self.assertEqual(errors, [])
-            self.assertEqual(sorted(os.listdir(ext)), ["manifest.json", "settings.js", "tile.css"])
+            self.assertEqual(sorted(os.listdir(ext)), ["manifest.json", "settings.js", "window.css"])
 
 
 class Picker(unittest.TestCase):
