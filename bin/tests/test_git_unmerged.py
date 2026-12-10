@@ -89,11 +89,11 @@ class Listing(Repos):
 
     def test_count(self):
         self.build_branches()
-        self.assertEqual(json.loads(self.run_cli("count").stdout), {"unmerged": 3})
+        self.assertEqual(json.loads(self.run_cli("count").stdout), {"unmerged": 3, "bots": 0})
 
     def test_all_merged_repo_is_omitted(self):
         sh(self.repo, "push", "-u", "origin", "main")
-        self.assertEqual(json.loads(self.run_cli("list").stdout), {"unmerged": 0, "repos": []})
+        self.assertEqual(json.loads(self.run_cli("list").stdout), {"unmerged": 0, "bots": 0, "repos": []})
 
     def test_master_fallback_without_origin_head(self):
         tmp = self.tmp.name
@@ -112,7 +112,21 @@ class Listing(Repos):
         lonely = os.path.join(self.tmp.name, "lonely"); os.makedirs(lonely)
         sh(lonely, "init", "-b", "main")
         p = self.run_cli("count", extra=f"{plain}:{lonely}:/does/not/exist")
-        self.assertEqual(json.loads(p.stdout), {"unmerged": 0})
+        self.assertEqual(json.loads(p.stdout), {"unmerged": 0, "bots": 0})
+
+
+class Bots(Repos):
+    def test_bot_branches_listed_not_counted(self):
+        self.build_branches()
+        r = self.repo
+        sh(r, "checkout", "main"); sh(r, "checkout", "-b", "dependabot/npm/vite-8"); self.commit(r, "d1")
+        sh(r, "push", "origin", "dependabot/npm/vite-8")
+        sh(r, "checkout", "main"); sh(r, "branch", "-D", "dependabot/npm/vite-8")
+        data = json.loads(self.run_cli("list").stdout)
+        self.assertEqual((data["unmerged"], data["bots"]), (3, 1))
+        bot = [b for b in data["repos"][0]["branches"] if b["bot"]]
+        self.assertEqual([b["name"] for b in bot], ["dependabot/npm/vite-8"])
+        self.assertEqual(json.loads(self.run_cli("count").stdout), {"unmerged": 3, "bots": 1})
 
 
 class Projects(Repos):
@@ -149,7 +163,7 @@ class Cli(Repos):
     def test_fetch_then_count(self):
         self.build_branches()
         p = self.run_cli("fetch")
-        self.assertEqual(json.loads(p.stdout), {"unmerged": 3})
+        self.assertEqual(json.loads(p.stdout), {"unmerged": 3, "bots": 0})
 
     def test_graph_not_a_tty(self):
         self.build_branches()

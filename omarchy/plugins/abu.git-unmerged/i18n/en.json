@@ -1,11 +1,19 @@
 {
   "tooltip.none": "Everything is merged",
-  "tooltip.some": { "one": "%1 branch not merged", "other": "%1 branches not merged" },
+  "tooltip.some": {
+    "one": "%1 branch not merged",
+    "other": "%1 branches not merged"
+  },
   "popup.title": "Unmerged branches",
   "popup.subtitle": "vs main on GitHub",
   "popup.empty": "Everything is merged.",
   "popup.loading": "Checking your repos…",
   "popup.open": "Click a repo or branch to see its graph. ☁ only on GitHub, ⚠ never pushed.",
   "tag.remote": "☁ GitHub only",
-  "tag.local": "⚠ not pushed"
+  "tag.local": "⚠ not pushed",
+  "tag.bot": "bot, not counted",
+  "repo.bots": {
+    "one": "%1 bot",
+    "other": "%1 bots"
+  }
 }

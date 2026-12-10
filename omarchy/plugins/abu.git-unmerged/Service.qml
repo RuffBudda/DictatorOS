@@ -13,7 +13,7 @@ Item {
 
   property bool panelOpen: false
   property int unmerged: 0
-  property var rows: []          // [{ kind: "repo"|"branch", repo, path, name, ahead, behind, where }]
+  property var rows: []          // [{ kind: "repo"|"branch", repo, path, name, ahead, behind, where, n, bots, bot }]
   property string errorText: ""
   property bool loaded: false
 
@@ -68,12 +68,16 @@ Item {
           var repos = r.repos || []
           for (var i = 0; i < repos.length; i++) {
             var p = repos[i]
+            // Real branches first, update-bot branches (not counted) after them.
+            var bs = (p.branches || []).filter(function(b) { return !b.bot })
+              .concat((p.branches || []).filter(function(b) { return b.bot }))
+            var bots = (p.branches || []).length - (p.branches || []).filter(function(b) { return !b.bot }).length
             out.push({ kind: "repo", repo: String(p.name || ""), path: String(p.path || ""), name: String(p.default || ""),
-                       ahead: 0, behind: 0, where: "", n: (p.branches || []).length })
-            var bs = p.branches || []
+                       ahead: 0, behind: 0, where: "", n: bs.length - bots, bots: bots, bot: false })
             for (var j = 0; j < bs.length; j++)
               out.push({ kind: "branch", repo: String(p.name || ""), path: String(p.path || ""), name: String(bs[j].name || ""),
-                         ahead: Number(bs[j].ahead) || 0, behind: Number(bs[j].behind) || 0, where: String(bs[j].where || ""), n: 0 })
+                         ahead: Number(bs[j].ahead) || 0, behind: Number(bs[j].behind) || 0, where: String(bs[j].where || ""),
+                         n: 0, bots: 0, bot: bs[j].bot === true })
           }
           if (JSON.stringify(out) !== JSON.stringify(root.rows)) root.rows = out
           root.errorText = ""

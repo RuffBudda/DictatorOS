@@ -497,6 +497,7 @@ across your T3 projects and `~/dotfiles`. It is dim at 0 and hidden while T3 Cod
   Without git-graph it lists each branch's commits instead. Press q to close.
   From a terminal: `git-unmerged graph <repo path>`.
 - A branch whose changes are already in main counts as merged, even after a squash merge.
+- Branches opened by update bots (Dependabot, Renovate) are listed dimmed but not counted.
 - It fetches from GitHub every 10 minutes. `git-unmerged count`, `list` and `fetch` print
   JSON (`bin/git-unmerged`).
 

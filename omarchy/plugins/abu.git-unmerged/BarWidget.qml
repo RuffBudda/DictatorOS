@@ -158,6 +158,7 @@ BarWidget {
                   width: rowContent.width - meta.width - rowContent.spacing
                   text: row.modelData.repo === "" ? "" : (row.isRepo ? row.modelData.repo : row.modelData.name)
                   font.bold: row.isRepo
+                  opacity: row.modelData.bot ? 0.45 : 1
                   elide: Text.ElideMiddle
                 }
 
@@ -169,15 +170,17 @@ BarWidget {
                     anchors.verticalCenter: parent.verticalCenter
                     visible: row.isRepo
                     text: row.modelData.name.replace(/^origin\//, "") + " · " + Commons.I18n.formatNumber(row.modelData.n)
+                      + (row.modelData.bots > 0 ? " · " + strings.tn("repo.bots", row.modelData.bots).arg(Commons.I18n.formatNumber(row.modelData.bots)) : "")
                     opacity: 0.55
                     font.pixelSize: Style.font.caption
                   }
                   Label {
                     anchors.verticalCenter: parent.verticalCenter
-                    visible: !row.isRepo && row.modelData.where !== "both"
-                    text: row.modelData.where === "remote" ? strings.t("tag.remote") : strings.t("tag.local")
-                    color: row.modelData.where === "local" ? root.accent : root.fg
-                    opacity: row.modelData.where === "local" ? 1 : 0.55
+                    visible: !row.isRepo && (row.modelData.bot || row.modelData.where !== "both")
+                    text: row.modelData.bot ? strings.t("tag.bot")
+                      : row.modelData.where === "remote" ? strings.t("tag.remote") : strings.t("tag.local")
+                    color: row.modelData.where === "local" && !row.modelData.bot ? root.accent : root.fg
+                    opacity: row.modelData.where === "local" && !row.modelData.bot ? 1 : 0.55
                     font.pixelSize: Style.font.caption
                   }
                   Label {

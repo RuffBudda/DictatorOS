@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Branches not merged into GitHub's default branch, across your T3 projects.
 
-  git-unmerged count          {"unmerged": N}
-  git-unmerged list           {"unmerged": N, "repos": [{"name", "path", "default",
-                               "branches": [{"name", "ahead", "behind", "where"}]}]}
+  git-unmerged count          {"unmerged": N, "bots": N}
+  git-unmerged list           {"unmerged": N, "bots": N, "repos": [{"name", "path", "default",
+                               "branches": [{"name", "ahead", "behind", "where", "bot"}]}]}
+  `unmerged` leaves out branches opened by update bots (dependabot/, renovate/ ...);
+  they are still listed, with "bot": true, and counted in `bots`.
   git-unmerged fetch          git fetch --prune origin in every repo, then `count`
   git-unmerged graph <path>   that repo's unmerged branches as a graph (git-graph, else a list)
 
@@ -113,9 +115,18 @@ def unmerged(path):
             continue
         counts = (git(path, "rev-list", "--left-right", "--count", f"{default}...{ref}") or "0 0").split()
         behind, ahead = (int(counts[0]), int(counts[1])) if len(counts) == 2 else (0, 0)
-        branches.append({"name": name, "ahead": ahead, "behind": behind, "where": where, "ref": ref})
+        branches.append({"name": name, "ahead": ahead, "behind": behind, "where": where, "ref": ref,
+                         "bot": is_bot(name)})
     branches.sort(key=lambda b: b["name"].lower())
     return default, branches
+
+
+BOT_PREFIXES = ("dependabot/", "renovate/", "snyk-", "pre-commit-ci-update-config", "github-actions/")
+
+
+def is_bot(name):
+    """Branches opened by update bots: listed, but not counted."""
+    return name.startswith(BOT_PREFIXES)
 
 
 def listing():
@@ -124,8 +135,10 @@ def listing():
         default, branches = unmerged(p)
         if branches:
             out.append({"name": os.path.basename(p), "path": p, "default": default,
-                        "branches": [{k: b[k] for k in ("name", "ahead", "behind", "where")} for b in branches]})
-    return {"unmerged": sum(len(r["branches"]) for r in out), "repos": out}
+                        "branches": [{k: b[k] for k in ("name", "ahead", "behind", "where", "bot")} for b in branches]})
+    every = [b for r in out for b in r["branches"]]
+    bots = sum(1 for b in every if b["bot"])
+    return {"unmerged": len(every) - bots, "bots": bots, "repos": out}
 
 
 def fetch_all():
@@ -227,7 +240,7 @@ def main(argv):
             if argv[0] == "fetch":
                 fetch_all()
             data = listing()
-            print(json.dumps(data if argv[0] == "list" else {"unmerged": data["unmerged"]}))
+            print(json.dumps(data if argv[0] == "list" else {"unmerged": data["unmerged"], "bots": data["bots"]}))
         except Exception as e:  # the bar must never break
             print(json.dumps({"error": str(e) or e.__class__.__name__}))
         return 0
