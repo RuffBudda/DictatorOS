@@ -1,0 +1,186 @@
+#!/usr/bin/env python3
+"""Branches not merged into GitHub's default branch, across your T3 projects.
+
+  git-unmerged count          {"unmerged": N}
+  git-unmerged list           {"unmerged": N, "repos": [{"name", "path", "default",
+                               "branches": [{"name", "ahead", "behind", "where"}]}]}
+  git-unmerged fetch          git fetch --prune origin in every repo, then `count`
+  git-unmerged graph <path>   coloured graph of that repo's unmerged branches
+
+Repos: the workspace roots of T3's projects (not deleted or archived) plus ~/dotfiles,
+kept when they are git repos with an `origin` remote. A branch is unmerged when it has a
+commit whose change is not in origin's default branch (`git cherry`), so squash-merged
+branches count as merged. `where`: local (never pushed), remote (GitHub only) or both.
+On any problem it prints {"error": "..."} and exits 0, so the bar never breaks.
+Env: GIT_UNMERGED_DB (T3 database), GIT_UNMERGED_EXTRA (colon-separated extra repos).
+"""
+import json
+import os
+import sqlite3
+import subprocess
+import sys
+import urllib.parse
+from concurrent.futures import ThreadPoolExecutor
+
+DB_FILE = os.environ.get("GIT_UNMERGED_DB") or os.path.expanduser("~/.t3/userdata/statev2.sqlite")
+EXTRA = os.environ.get("GIT_UNMERGED_EXTRA", os.path.expanduser("~/dotfiles"))
+USAGE = "usage: git-unmerged count | list | fetch | graph <path>"
+ENV = dict(os.environ, GIT_TERMINAL_PROMPT="0", LC_ALL="C")
+
+
+def git(path, *args, timeout=20):
+    """stdout of a git command in `path`, or None when it fails."""
+    try:
+        p = subprocess.run(["git", "-C", path, *args], capture_output=True, text=True,
+                           timeout=timeout, env=ENV)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    return p.stdout if p.returncode == 0 else None
+
+
+def project_roots():
+    try:
+        uri = "file:" + urllib.parse.quote(DB_FILE) + "?mode=ro"
+        con = sqlite3.connect(uri, uri=True, timeout=2)
+        try:
+            rows = con.execute("SELECT workspace_root FROM projection_projects "
+                               "WHERE deleted_at IS NULL AND archived_at IS NULL").fetchall()
+        finally:
+            con.close()
+        return [r[0] for r in rows if r[0]]
+    except sqlite3.Error:
+        return []
+
+
+def repos():
+    """Real paths of the repos to check, sorted by name, without duplicates."""
+    seen, out = set(), []
+    for p in project_roots() + [e for e in EXTRA.split(":") if e]:
+        p = os.path.realpath(os.path.expanduser(p))
+        if p in seen or not os.path.isdir(p):
+            continue
+        seen.add(p)
+        if git(p, "rev-parse", "--is-inside-work-tree") is None:
+            continue
+        if git(p, "remote", "get-url", "origin") is None:
+            continue
+        out.append(p)
+    return sorted(out, key=lambda p: (os.path.basename(p).lower(), p))
+
+
+def default_branch(path):
+    """'origin/<name>' of the default branch, or None."""
+    head = git(path, "symbolic-ref", "--quiet", "--short", "refs/remotes/origin/HEAD")
+    if head and head.strip():
+        return head.strip()
+    for name in ("origin/main", "origin/master"):
+        if git(path, "rev-parse", "--verify", "--quiet", name + "^{commit}") is not None:
+            return name
+    return None
+
+
+def _refs(path, pattern, default):
+    out = git(path, "for-each-ref", "--format=%(refname)", "--no-merged=" + default, pattern)
+    return [l for l in (out or "").splitlines() if l]
+
+
+def unmerged(path):
+    """(default, [branch dicts]) for one repo; default is None when there is none."""
+    default = default_branch(path)
+    if not default:
+        return None, []
+    base = default.split("/", 1)[1]
+    local_all = set((git(path, "for-each-ref", "--format=%(refname:short)", "refs/heads") or "").split())
+    remote_all = {r.split("/", 3)[3] for r in
+                  (git(path, "for-each-ref", "--format=%(refname)", "refs/remotes/origin") or "").split()
+                  if r.count("/") >= 3}
+    remote_all.discard("HEAD")
+    candidates = []
+    for ref in _refs(path, "refs/heads", default):
+        name = ref[len("refs/heads/"):]
+        candidates.append((name, ref, "both" if name in remote_all else "local"))
+    for ref in _refs(path, "refs/remotes/origin", default):
+        name = ref[len("refs/remotes/origin/"):]
+        if name == "HEAD" or name in local_all:
+            continue
+        candidates.append((name, ref, "remote"))
+    branches = []
+    for name, ref, where in candidates:
+        if name == base:
+            continue
+        cherry = git(path, "cherry", default, ref)
+        if cherry is None or not any(l.startswith("+") for l in cherry.splitlines()):
+            continue
+        counts = (git(path, "rev-list", "--left-right", "--count", f"{default}...{ref}") or "0 0").split()
+        behind, ahead = (int(counts[0]), int(counts[1])) if len(counts) == 2 else (0, 0)
+        branches.append({"name": name, "ahead": ahead, "behind": behind, "where": where, "ref": ref})
+    branches.sort(key=lambda b: b["name"].lower())
+    return default, branches
+
+
+def listing():
+    out = []
+    for p in repos():
+        default, branches = unmerged(p)
+        if branches:
+            out.append({"name": os.path.basename(p), "path": p, "default": default,
+                        "branches": [{k: b[k] for k in ("name", "ahead", "behind", "where")} for b in branches]})
+    return {"unmerged": sum(len(r["branches"]) for r in out), "repos": out}
+
+
+def fetch_all():
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        list(pool.map(lambda p: git(p, "fetch", "--prune", "--quiet", "origin", timeout=30), repos()))
+
+
+def graph(path):
+    path = os.path.realpath(path)
+    default, branches = unmerged(path)
+    print(f"{os.path.basename(path)}: branches not merged into {default or 'main'}\n")
+    if not branches:
+        print("Everything is merged.")
+    else:
+        for b in branches:
+            tag = {"local": "  (not pushed)", "remote": "  (GitHub only)"}.get(b["where"], "")
+            print(f"  {b['name']}  ↑{b['ahead']} ↓{b['behind']}{tag}")
+        print()
+        bases = set()
+        for b in branches:
+            mb = git(path, "merge-base", default, b["ref"])
+            if mb and mb.strip():
+                bases.add(mb.strip())
+        cmd = ["git", "-C", path, "log", "--graph", "--oneline", "--decorate", "--color=always",
+               default, *[b["ref"] for b in branches]]
+        cmd += ["--not", *sorted(bases)] if bases else []
+        sys.stdout.flush()
+        if sys.stdout.isatty():
+            log = subprocess.run(cmd, capture_output=True, env=ENV).stdout
+            subprocess.run(["less", "-R", "-F", "-X"], input=log)
+        else:
+            subprocess.run(cmd, env=ENV)
+    if sys.stdout.isatty():
+        try:
+            input("\nPress Enter to close")
+        except (EOFError, KeyboardInterrupt):
+            pass
+
+
+def main(argv):
+    if len(argv) == 1 and argv[0] in ("count", "list", "fetch"):
+        try:
+            if argv[0] == "fetch":
+                fetch_all()
+            data = listing()
+            print(json.dumps(data if argv[0] == "list" else {"unmerged": data["unmerged"]}))
+        except Exception as e:  # the bar must never break
+            print(json.dumps({"error": str(e) or e.__class__.__name__}))
+        return 0
+    if len(argv) == 2 and argv[0] == "graph":
+        graph(argv[1])
+        return 0
+    print(USAGE, file=sys.stderr)
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

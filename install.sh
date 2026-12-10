@@ -52,6 +52,7 @@ link omarchy/plugins/abu.wallpaper-fade      ~/.config/omarchy/plugins/abu.wallp
 link omarchy/plugins/abu.printjobs           ~/.config/omarchy/plugins/abu.printjobs
 link omarchy/plugins/abu.telegram-away      ~/.config/omarchy/plugins/abu.telegram-away
 link omarchy/plugins/abu.t3-orch            ~/.config/omarchy/plugins/abu.t3-orch
+link omarchy/plugins/abu.git-unmerged       ~/.config/omarchy/plugins/abu.git-unmerged
 # Telegram: Claude's Stop hook, its formatter and the reply listener. Credentials stay in ~/.config/telegram-notify.env.
 link claude/hooks/telegram-notify.sh            ~/.claude/hooks/telegram-notify.sh
 link claude/hooks/telegram-format.py            ~/.claude/hooks/telegram-format.py
@@ -76,6 +77,7 @@ link bin/downloads-host                       ~/.local/bin/downloads-host
 link bin/t3-window                            ~/.local/bin/t3-window
 link bin/telegram-away                        ~/.local/bin/telegram-away
 link bin/t3-orch                              ~/.local/bin/t3-orch
+link bin/git-unmerged                         ~/.local/bin/git-unmerged
 
 chmod +x "$DOT"/bin/*
 

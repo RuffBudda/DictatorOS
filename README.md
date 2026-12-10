@@ -483,6 +483,19 @@ another thread handed work to) are running now. It is dim when none are.
   `t3-orch tree [--hours N] [--running]`, JSON out). The count is checked every 10 seconds, and the
   panel refreshes every 3 seconds while it is open.
 
+### Unmerged branches
+
+A branch icon left of the clock counts the branches not yet merged into main on GitHub,
+across your T3 projects and `~/dotfiles`. It is dim at 0 and hidden while T3 Code is closed.
+
+- **Click it** for the branches by repo, each with how far it is ahead (↑) and behind (↓)
+  main. ☁ marks a branch that is only on GitHub; ⚠ one that was never pushed.
+- **Click a repo or branch** to open a terminal with a graph of that repo's unmerged
+  branches. From a terminal: `git-unmerged graph <repo path>`.
+- A branch whose changes are already in main counts as merged, even after a squash merge.
+- It fetches from GitHub every 10 minutes. `git-unmerged count`, `list` and `fetch` print
+  JSON (`bin/git-unmerged`).
+
 ### Agent desktops
 
 `desktop-mcp/` is an MCP server. It lets AI agents see and use the desktop. `install.sh`

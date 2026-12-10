@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "abu.git-unmerged",
+  "name": "Unmerged Branches",
+  "version": "1.0.0",
+  "author": "RuffBudda",
+  "license": "MIT",
+  "description": "How many branches in your T3 projects (and ~/dotfiles) are not merged into GitHub's main yet. Click for the list by repo; click a repo or branch for its graph in a terminal. Hidden while T3 Code is closed. Data from bin/git-unmerged.",
+  "kinds": [
+    "service",
+    "bar-widget"
+  ],
+  "keepLoaded": true,
+  "entryPoints": {
+    "service": "Service.qml",
+    "barWidget": "BarWidget.qml"
+  },
+  "barWidget": {
+    "displayName": "Unmerged Branches",
+    "description": "Branches not merged into main on GitHub.",
+    "category": "Productivity",
+    "allowMultiple": false,
+    "defaultSection": "center"
+  }
+}
