@@ -5,7 +5,7 @@
   git-unmerged list           {"unmerged": N, "repos": [{"name", "path", "default",
                                "branches": [{"name", "ahead", "behind", "where"}]}]}
   git-unmerged fetch          git fetch --prune origin in every repo, then `count`
-  git-unmerged graph <path>   readable report of that repo's unmerged branches
+  git-unmerged graph <path>   that repo's unmerged branches as a graph (git-graph, else a list)
 
 Repos: the workspace roots of T3's projects (not deleted or archived) plus ~/dotfiles,
 kept when they are git repos with an `origin` remote. A branch is unmerged when it has a
@@ -177,19 +177,46 @@ def report(path, color):
     return "\n".join(lines) + "\n"
 
 
+def summary(path, branches, default, color):
+    """One line per unmerged branch, above the graph."""
+    def c(code, text):
+        return f"\033[{code}m{text}\033[0m" if color else text
+    main = default.split("/", 1)[-1]
+    out = [c("1", os.path.basename(path)) + c("2", f"  ·  {len(branches)} not merged into {main} on GitHub"), ""]
+    width = max(len(b["name"]) for b in branches)
+    for b in branches:
+        tag = {"local": c("31", "not pushed"), "remote": c("2", "GitHub only")}.get(b["where"], c("2", "pushed"))
+        out.append(f"  {c('1;31', '●')} {b['name']:<{width}}  ↑{b['ahead']:<3} ↓{b['behind']:<4} {tag}")
+    return "\n".join(out) + "\n\n"
+
+
+def git_graph(path, branches, default, color):
+    """git-graph of the default branch and the unmerged ones, back to where the oldest left."""
+    refs = [default] + [b["ref"].replace("refs/heads/", "").replace("refs/remotes/", "") for b in branches]
+    depth = min(800, max(b["behind"] for b in branches) + sum(b["ahead"] for b in branches) + 10)
+    cmd = ["git-graph", "--path", path, "--model", "unmerged", "--style", "round", "--color", "always" if color else "never",
+           "--max-count", str(depth), *refs]
+    try:
+        p = subprocess.run(cmd, capture_output=True, text=True, timeout=30, env=ENV)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    return p.stdout if p.returncode == 0 and p.stdout.strip() else None
+
+
 def graph(path):
     path = os.path.realpath(path)
     tty = sys.stdout.isatty()
     if git(path, "rev-parse", "--is-inside-work-tree") is None:
         text = f"Not a git repo: {path}\n"
     else:
-        text = report(path, tty)
+        default, branches = unmerged(path)
+        drawn = git_graph(path, branches, default, tty) if branches else None
+        text = summary(path, branches, default, tty) + drawn if drawn else report(path, tty)
     if tty:
-        subprocess.run(["less", "-R", "-F", "-X"], input=text.encode())
-        try:
-            input("Press Enter to close")
-        except (EOFError, KeyboardInterrupt):
-            pass
+        # -S: long lines scroll sideways instead of wrapping, so the lanes stay straight.
+        # q closes less, and with it the window.
+        prompt = "-Ps q closes · ← → scroll sideways · /text searches"
+        subprocess.run(["less", "-R", "-S", "-X", "-~", prompt], input=text.encode())
     else:
         sys.stdout.write(text)
 

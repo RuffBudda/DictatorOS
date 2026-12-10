@@ -87,5 +87,9 @@ The glyph choice, the row styling (matching `abu.t3-orch`), and the exact termin
 command (`xdg-terminal-exec`).
 
 Changed after the first build: the user found the `git log --graph` hard to read, so
-`graph` now prints one block per branch (name, pushed or not, ahead/behind, its own
-commits without merges, newest first) instead of a graph.
+`graph` printed one block per branch instead. The user then asked for a git-graph style
+graph (coloured lanes, round corners), so `graph` now prints a one-line summary per
+branch and then `git-graph --model unmerged` of the default branch and the unmerged
+ones. The model uses 256-colour indices because the Omarchy theme maps the 16 named
+colours to its accent. The per-branch blocks remain as the fallback when git-graph is
+missing.

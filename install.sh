@@ -78,6 +78,7 @@ link bin/t3-window                            ~/.local/bin/t3-window
 link bin/telegram-away                        ~/.local/bin/telegram-away
 link bin/t3-orch                              ~/.local/bin/t3-orch
 link bin/git-unmerged                         ~/.local/bin/git-unmerged
+link git-graph/models/unmerged.toml             ~/.config/git-graph/models/unmerged.toml
 
 chmod +x "$DOT"/bin/*
 

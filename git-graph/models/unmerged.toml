@@ -1,0 +1,17 @@
+# git-graph colours for `git-unmerged graph`: main in red on the left, every other
+# branch in its own colour, so lanes are easy to follow. 256-colour indices, because
+# the Omarchy theme maps the 16 named terminal colours to shades of its accent.
+persistence = ['^(master|main|trunk)$', '^(develop|dev)$']
+order = ['^(master|main|trunk)$', '^origin/(master|main|trunk)$']
+
+[terminal_colors]
+matches = [
+    ['^(master|main|trunk)$', ['196']],
+]
+unknown = ['213', '51', '220', '83', '75', '141', '209', '156', '45']
+
+[svg_colors]
+matches = [
+    ['^(master|main|trunk)$', ['red']],
+]
+unknown = ['magenta', 'cyan', 'gold', 'green', 'blue']
