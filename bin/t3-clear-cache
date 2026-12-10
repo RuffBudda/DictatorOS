@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Clear T3 Code's Electron caches (web cache, compiled code, GPU shader caches).
+# They rebuild themselves; threads, settings and logins are not touched.
+# Runs only while T3 Code is closed. Usage: t3-clear-cache [--dry-run]
+set -euo pipefail
+base="$HOME/.config/t3code-v2"
+dry=0; [ "${1:-}" = "--dry-run" ] && dry=1
+if [ $dry = 0 ] && { pgrep -f -i 't3code|t3-code|T3.Code' >/dev/null || ss -Htln 'sport = :3773' | grep -q .; }; then
+  echo "T3 Code is running. Close it first, then run t3-clear-cache." >&2
+  exit 1
+fi
+mapfile -t dirs < <(find "$base" -maxdepth 4 -type d \( -name Cache -o -name 'Code Cache' -o -name GPUCache -o -name GPUPersistentCache -o -name DawnGraphiteCache -o -name DawnWebGPUCache \) -prune 2>/dev/null)
+[ ${#dirs[@]} -eq 0 ] && { echo "Nothing to clear."; exit 0; }
+du -shc "${dirs[@]}" | tail -1 | sed 's/total/to clear/'
+[ $dry = 1 ] && { printf '  %s\n' "${dirs[@]}"; exit 0; }
+rm -rf -- "${dirs[@]}"
+echo "Cleared. T3 Code rebuilds these caches as you use it."

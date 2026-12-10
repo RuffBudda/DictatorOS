@@ -1,0 +1,117 @@
+#!/usr/bin/env python3
+"""Pick T3 threads that are safe to archive, without changing anything.
+
+A thread family (a thread plus its delegates) is picked only when every member is:
+settled, idle for --days (default 7), not pinned, not snoozed, not running or
+queued, without an open pull request, and not on a branch that is still unmerged.
+
+  t3-archive-plan [--days N] [--keep THREAD_ID]... [--out FILE]
+      Print a summary and write the picked thread ids, one per line, to FILE
+      (default ~/.local/state/t3-archive/<date>-plan.txt).
+  t3-archive-plan --verify FILE
+      Check that every id in FILE is archived now; print any that are not.
+
+Reads ~/.t3/userdata/statev2.sqlite read-only. Archiving itself goes through T3
+(t3_thread_organize action "archive"); T3 has no bulk archive command.
+"""
+import argparse, collections, json, os, sqlite3, subprocess, sys
+from datetime import datetime, timedelta, timezone
+
+DB = os.path.expanduser("~/.t3/userdata/statev2.sqlite")
+STATE = os.path.expanduser("~/.local/state/t3-archive")
+ACTIVE = ("running", "queued", "waiting", "starting", "preparing")
+
+
+def connect():
+    return sqlite3.connect(f"file:{DB}?mode=ro", uri=True)
+
+
+def unmerged_branches():
+    try:
+        out = subprocess.run(["git-unmerged", "list"], capture_output=True, text=True, timeout=120).stdout
+        return {b["name"] for r in json.loads(out)["repos"] for b in r["branches"]}
+    except Exception:
+        return None  # unknown: keep every thread that has a branch
+
+
+def plan(days, keep_ids):
+    con = connect()
+    cut = (datetime.now(timezone.utc) - timedelta(days=days)).strftime("%Y-%m-%dT%H:%M:%S")
+    runs = {}
+    q = f"""select thread_id,
+              max(max(coalesce(requested_at,'')), max(coalesce(completed_at,''))),
+              sum(status in ({','.join('?' * len(ACTIVE))}))
+            from orchestration_v2_projection_runs group by thread_id"""
+    for tid, last, active in con.execute(q, ACTIVE):
+        runs[tid] = (last or "", active or 0)
+    unmerged = unmerged_branches()
+    T = {}
+    for tid, upd, payload in con.execute(
+        "select thread_id, updated_at, payload_json from orchestration_v2_projection_threads "
+        "where archived_at is null and deleted_at is null"):
+        p = json.loads(payload)
+        T[tid] = dict(upd=upd or "", p=p, parent=(p.get("lineage") or {}).get("parentThreadId"))
+    kids = collections.defaultdict(list)
+    for t, v in T.items():
+        if v["parent"] in T:
+            kids[v["parent"]].append(t)
+
+    def keep_reason(t):
+        v = T[t]; p = v["p"]; last, active = runs.get(t, ("", 0))
+        if any(t == k or t.endswith(k) for k in keep_ids): return "asked to keep"
+        if active: return "running"
+        settled = p.get("settledAt") and (not p.get("unsettledAt") or p["unsettledAt"] < p["settledAt"])
+        if not settled or p.get("settledOverride") not in (None, "settled"): return "not settled"
+        if p.get("pinnedAt"): return "pinned"
+        if p.get("snoozedUntil"): return "snoozed"
+        pr = p.get("branchPullRequest") or p.get("linkedPullRequest") or {}
+        if isinstance(pr, dict) and str(pr.get("state", "")).lower() == "open": return "open PR"
+        if p.get("branch") and (unmerged is None or p["branch"] in unmerged): return "unmerged branch"
+        if max(last, v["upd"], p.get("lastVisitedAt") or "") >= cut: return "recent"
+        return None
+
+    memo = {}
+    def tree_keep(t):
+        if t not in memo:
+            memo[t] = "cycle"
+            memo[t] = keep_reason(t) or next((x for x in (tree_keep(k) for k in kids[t]) if x), None)
+        return memo[t]
+
+    def walk(t, out):
+        out.append(t)
+        for k in kids[t]: walk(k, out)
+
+    roots = [t for t, v in T.items() if v["parent"] not in T]
+    picked, kept = [], collections.Counter()
+    for r in roots:
+        why = tree_keep(r)
+        if why: kept[why] += 1
+        else: walk(r, picked)
+    n_roots = sum(1 for t in picked if T[t]["parent"] not in T)
+    return picked, dict(live=len(T), roots=len(roots), picked_roots=n_roots, kept=dict(kept))
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--days", type=int, default=7)
+    ap.add_argument("--keep", action="append", default=[], help="thread id never to pick (repeatable)")
+    ap.add_argument("--out")
+    ap.add_argument("--verify", metavar="FILE")
+    a = ap.parse_args()
+    if a.verify:
+        ids = [l.strip() for l in open(a.verify) if l.strip()]
+        arch = dict(connect().execute("select thread_id, archived_at from orchestration_v2_projection_threads"))
+        missing = [i for i in ids if not arch.get(i)]
+        print(json.dumps({"listed": len(ids), "archived": len(ids) - len(missing), "not_archived": missing}))
+        sys.exit(1 if missing else 0)
+    picked, s = plan(a.days, a.keep)
+    os.makedirs(STATE, exist_ok=True)
+    out = a.out or os.path.join(STATE, datetime.now().strftime("%Y-%m-%d") + "-plan.txt")
+    with open(out, "w") as f:
+        f.writelines(t + "\n" for t in picked)
+    s.update(picked=len(picked), file=out)
+    print(json.dumps(s))
+
+
+if __name__ == "__main__":
+    main()
