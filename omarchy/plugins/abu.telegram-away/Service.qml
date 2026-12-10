@@ -13,8 +13,12 @@ Item {
 
   readonly property string stateFile: Quickshell.env("HOME") + "/.local/state/telegram-notify/away"
   property bool away: false
+  property bool recheck: false   // a refresh came in while a check was running
 
-  function refresh() { check.running = true }
+  function refresh() {
+    if (check.running) recheck = true
+    else check.running = true
+  }
   function toggle() { toggler.running = true }
 
   Component.onCompleted: refresh()
@@ -22,7 +26,10 @@ Item {
   Process {
     id: check
     command: ["test", "-e", root.stateFile]
-    onExited: function(exitCode) { root.away = exitCode === 0 }
+    onExited: function(exitCode) {
+      root.away = exitCode === 0
+      if (root.recheck) { root.recheck = false; check.running = true }
+    }
   }
 
   // The command writes the state, notifies and refreshes this service over IPC.

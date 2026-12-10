@@ -199,7 +199,7 @@ UNIT
 systemctl --user daemon-reload 2>/dev/null && systemctl --user enable --now agent-idle-stop.timer >/dev/null 2>&1 || true
 
 # ── Telegram reply listener: routes Telegram replies back to T3 threads ──
-cat >"$UNITS/telegram-claude-listener.service" <<UNIT
+listener_unit=$(cat <<UNIT
 [Unit]
 Description=Forward Telegram replies to T3 Code threads as prompts
 After=network-online.target
@@ -213,9 +213,15 @@ RestartSec=10
 [Install]
 WantedBy=default.target
 UNIT
-systemctl --user daemon-reload 2>/dev/null || true
-systemctl --user enable telegram-claude-listener.service >/dev/null 2>&1 || true
-systemctl --user try-restart telegram-claude-listener.service 2>/dev/null || true
+)
+# Restart the listener only when its unit changed, not on every run.
+if [[ "$(cat "$UNITS/telegram-claude-listener.service" 2>/dev/null)" != "$listener_unit" ]]; then
+  printf '%s\n' "$listener_unit" >"$UNITS/telegram-claude-listener.service"
+  systemctl --user daemon-reload 2>/dev/null || true
+  systemctl --user enable telegram-claude-listener.service >/dev/null 2>&1 || true
+  systemctl --user try-restart telegram-claude-listener.service 2>/dev/null || true
+  echo "updated telegram-claude-listener.service"
+fi
 
 # ── Chromium: tabs on the left + black search-only new tab page ──
 # (Colours come from the Red theme's chromium.theme; policies from system/install.sh.)
