@@ -84,4 +84,8 @@ local branches, all merged), so a plain branch list buries the few that matter.
 ## Left to the builder
 
 The glyph choice, the row styling (matching `abu.t3-orch`), and the exact terminal
-command (`xdg-terminal-exec` with a floating window class).
+command (`xdg-terminal-exec`).
+
+Changed after the first build: the user found the `git log --graph` hard to read, so
+`graph` now prints one block per branch (name, pushed or not, ahead/behind, its own
+commits without merges, newest first) instead of a graph.

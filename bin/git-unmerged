@@ -5,7 +5,7 @@
   git-unmerged list           {"unmerged": N, "repos": [{"name", "path", "default",
                                "branches": [{"name", "ahead", "behind", "where"}]}]}
   git-unmerged fetch          git fetch --prune origin in every repo, then `count`
-  git-unmerged graph <path>   coloured graph of that repo's unmerged branches
+  git-unmerged graph <path>   readable report of that repo's unmerged branches
 
 Repos: the workspace roots of T3's projects (not deleted or archived) plus ~/dotfiles,
 kept when they are git repos with an `origin` remote. A branch is unmerged when it has a
@@ -133,36 +133,65 @@ def fetch_all():
         list(pool.map(lambda p: git(p, "fetch", "--prune", "--quiet", "origin", timeout=30), repos()))
 
 
+MAX_COMMITS = 8
+
+
+def report(path, color):
+    """A plain, readable report: one block per unmerged branch with its own commits."""
+    def c(code, text):
+        return f"\033[{code}m{text}\033[0m" if color else text
+    try:
+        width = max(60, min(os.get_terminal_size().columns, 140))
+    except OSError:
+        width = 100
+    default, branches = unmerged(path)
+    main = (default or "origin/main").split("/", 1)[-1]
+    lines = [c("1", os.path.basename(path)) + c("2", f"  ·  {len(branches)} not merged into {main} on GitHub"), ""]
+    if not branches:
+        lines.append("Everything is merged.")
+    for b in branches:
+        tag = {"local": c("31", "not pushed"), "remote": c("2", "GitHub only")}.get(b["where"], c("2", "pushed"))
+        lines.append(c("1;31", "● ") + c("1", b["name"]) + "   " + tag)
+        mb = (git(path, "merge-base", default, b["ref"]) or "").strip()
+        since = ""
+        if mb:
+            when = (git(path, "log", "-1", "--format=%cr", mb) or "").strip()
+            since = f", from {main} {when}" if when else ""
+        moved = f"; {main} has {b['behind']} newer" if b["behind"] else ""
+        n = b["ahead"]
+        lines.append(c("2", f"  {n} commit{'s' if n != 1 else ''} of its own{since}{moved}"))
+        log = git(path, "log", "--no-merges", f"--max-count={MAX_COMMITS}", "--format=%h%x09%cr%x09%s", f"{default}..{b['ref']}") or ""
+        for row in log.splitlines():
+            h, when, subject = (row.split("\t", 2) + ["", ""])[:3]
+            room = width - 4 - len(h) - 2 - len(when) - 3
+            if len(subject) > room:
+                subject = subject[:max(10, room - 1)] + "…"
+            lines.append(f"    {c('33', h)}  {subject}  {c('2', when)}")
+        merges = int((git(path, "rev-list", "--count", "--merges", f"{default}..{b['ref']}") or "0").strip() or 0)
+        hidden = n - merges - min(MAX_COMMITS, n - merges)
+        extra = [f"{hidden} more"] if hidden > 0 else []
+        extra += [f"{merges} merge commit{'s' if merges != 1 else ''} not shown"] if merges else []
+        if extra:
+            lines.append(c("2", "    … " + ", ".join(extra)))
+        lines.append("")
+    return "\n".join(lines) + "\n"
+
+
 def graph(path):
     path = os.path.realpath(path)
-    default, branches = unmerged(path)
-    print(f"{os.path.basename(path)}: branches not merged into {default or 'main'}\n")
-    if not branches:
-        print("Everything is merged.")
+    tty = sys.stdout.isatty()
+    if git(path, "rev-parse", "--is-inside-work-tree") is None:
+        text = f"Not a git repo: {path}\n"
     else:
-        for b in branches:
-            tag = {"local": "  (not pushed)", "remote": "  (GitHub only)"}.get(b["where"], "")
-            print(f"  {b['name']}  ↑{b['ahead']} ↓{b['behind']}{tag}")
-        print()
-        bases = set()
-        for b in branches:
-            mb = git(path, "merge-base", default, b["ref"])
-            if mb and mb.strip():
-                bases.add(mb.strip())
-        cmd = ["git", "-C", path, "log", "--graph", "--oneline", "--decorate", "--color=always",
-               default, *[b["ref"] for b in branches]]
-        cmd += ["--not", *sorted(bases)] if bases else []
-        sys.stdout.flush()
-        if sys.stdout.isatty():
-            log = subprocess.run(cmd, capture_output=True, env=ENV).stdout
-            subprocess.run(["less", "-R", "-F", "-X"], input=log)
-        else:
-            subprocess.run(cmd, env=ENV)
-    if sys.stdout.isatty():
+        text = report(path, tty)
+    if tty:
+        subprocess.run(["less", "-R", "-F", "-X"], input=text.encode())
         try:
-            input("\nPress Enter to close")
+            input("Press Enter to close")
         except (EOFError, KeyboardInterrupt):
             pass
+    else:
+        sys.stdout.write(text)
 
 
 def main(argv):

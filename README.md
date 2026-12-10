@@ -490,8 +490,9 @@ across your T3 projects and `~/dotfiles`. It is dim at 0 and hidden while T3 Cod
 
 - **Click it** for the branches by repo, each with how far it is ahead (↑) and behind (↓)
   main. ☁ marks a branch that is only on GitHub; ⚠ one that was never pushed.
-- **Click a repo or branch** to open a terminal with a graph of that repo's unmerged
-  branches. From a terminal: `git-unmerged graph <repo path>`.
+- **Click a repo or branch** to open a terminal listing that repo's unmerged branches,
+  each with its own commits and how far main has moved on. From a terminal:
+  `git-unmerged graph <repo path>`.
 - A branch whose changes are already in main counts as merged, even after a squash merge.
 - It fetches from GitHub every 10 minutes. `git-unmerged count`, `list` and `fetch` print
   JSON (`bin/git-unmerged`).
