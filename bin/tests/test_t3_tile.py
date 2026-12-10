@@ -1,0 +1,78 @@
+import importlib.machinery, importlib.util, json, os, re, sqlite3, tempfile, unittest
+
+_path = os.path.join(os.path.dirname(__file__), "..", "t3-tile")
+_loader = importlib.machinery.SourceFileLoader("t3_tile", _path)
+_spec = importlib.util.spec_from_loader("t3_tile", _loader)
+t = importlib.util.module_from_spec(_spec)
+_loader.exec_module(t)
+
+ENV = "faeb4a2d-8307-45a1-be4d-070668a598c1"
+TID = "c2e354e4-498e-45a7-8383-72b20938c371"
+DEL = "thread:delegated-task:command%3Amcp%3A5b24%3Adelegate-task%3Abb10"
+
+
+class ParseRef(unittest.TestCase):
+    def test_bare_uuid(self):
+        self.assertEqual(t.parse_ref(TID, ENV), (ENV, TID))
+
+    def test_bare_uuid_with_whitespace(self):
+        self.assertEqual(t.parse_ref(f"  {TID}\n", ENV), (ENV, TID))
+
+    def test_t3_thread_link(self):
+        self.assertEqual(t.parse_ref(f"t3-thread://v2/{ENV}/{TID}", "other"), (ENV, TID))
+
+    def test_markdown_link(self):
+        self.assertEqual(t.parse_ref(f"[My thread](t3-thread://v2/{ENV}/{TID})", "x"), (ENV, TID))
+
+    def test_http_url(self):
+        self.assertEqual(t.parse_ref(f"http://127.0.0.1:3773/{ENV}/{TID}", "x"), (ENV, TID))
+
+    def test_http_url_of_delegated_thread(self):
+        url = t.build_url(ENV, DEL)
+        self.assertEqual(t.parse_ref(url, "x"), (ENV, DEL))
+
+    def test_parse_rejects_non_thread(self):
+        for s in ["", "hello", "https://github.com/a/b", "t3-thread://v2/",
+                  "http://127.0.0.1:3773/settings", "rm -rf /"]:
+            self.assertIsNone(t.parse_ref(s, ENV), s)
+
+    def test_delegated_thread_id_round_trips(self):
+        env, tid = t.parse_ref(f"t3-thread://v2/{ENV}/{DEL}", ENV)
+        self.assertEqual(tid, DEL)  # the literal %3A is part of the id
+        self.assertEqual(
+            t.build_url(env, tid),
+            f"http://127.0.0.1:3773/{ENV}/thread%3Adelegated-task%3Acommand%253Amcp%253A5b24%253Adelegate-task%253Abb10",
+        )
+
+
+class Server(unittest.TestCase):
+    def test_server_down_is_reported(self):
+        self.assertFalse(t.server_up("http://127.0.0.1:9"))  # closed port
+
+
+class SettingsSync(unittest.TestCase):
+    def test_writes_extension_with_settings(self):
+        with tempfile.TemporaryDirectory() as d:
+            src = os.path.join(d, "client-settings.json")
+            with open(src, "w") as f:
+                json.dump({"fontSizeInterface": 16, "note": "a'b\"c</script>"}, f)
+            ext = os.path.join(d, "ext")
+            t.write_settings_extension(src, ext)
+            manifest = json.load(open(os.path.join(ext, "manifest.json")))
+            self.assertEqual(manifest["manifest_version"], 3)
+            cs = manifest["content_scripts"][0]
+            self.assertEqual(cs["matches"], ["http://127.0.0.1:3773/*"])
+            self.assertEqual(cs["run_at"], "document_start")
+            js = open(os.path.join(ext, cs["js"][0])).read()
+            self.assertIn('"t3code:client-settings:v1"', js)
+            # The settings string inside the script decodes back to the file's JSON.
+            literal = re.search(r'setItem\((".*?"), (".*")\) \}', js).group(2)
+            self.assertEqual(json.loads(json.loads(literal)),
+                             {"fontSizeInterface": 16, "note": "a'b\"c</script>"})
+
+    def test_missing_settings_file_writes_no_op(self):
+        with tempfile.TemporaryDirectory() as d:
+            ext = os.path.join(d, "ext")
+            t.write_settings_extension(os.path.join(d, "missing.json"), ext)
+            js = open(os.path.join(ext, "settings.js")).read()
+            self.assertNotIn("setItem", js)

@@ -1,0 +1,201 @@
+#!/usr/bin/env python3
+"""Open a T3 Code thread in its own Hyprland tile.
+
+  t3-tile [REF]     REF: a thread id, a t3-thread:// link (as "copy thread reference",
+                    mod+shift+c in T3, copies it) or a 127.0.0.1:3773 URL.
+                    Without REF, the clipboard is used.
+  t3-tile --pick    Pick a recent thread in fzf (in a terminal tile) and open it.
+
+A tile is a Chromium --app window with its own profile (~/.local/state/t3-tiles), so its
+sidebar state is separate from the main T3 window. At each launch the desktop's look
+settings (~/.t3/userdata/client-settings.json) are copied into the tile profile, so tiles
+look like the desktop app. The tile profile is paired with T3 once (see README).
+"""
+import json
+import os
+import re
+import sqlite3
+import subprocess
+import sys
+import urllib.parse
+import urllib.request
+
+HOME = os.path.expanduser("~")
+BASE = "http://127.0.0.1:3773"
+T3_USERDATA = os.path.join(HOME, ".t3", "userdata")
+ENV_FILE = os.path.join(T3_USERDATA, "environment-id")
+SETTINGS_FILE = os.path.join(T3_USERDATA, "client-settings.json")
+DB_FILE = os.path.join(T3_USERDATA, "statev2.sqlite")
+STATE = os.path.join(HOME, ".local", "state")
+PROFILE = os.path.join(STATE, "t3-tiles")
+EXT_DIR = os.path.join(STATE, "t3-tiles-settings-ext")
+SETTINGS_KEY = "t3code:client-settings:v1"
+
+_UUID = r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"
+_THREAD = rf"(?:{_UUID}|thread:[A-Za-z0-9_.:%-]+)"
+_MD_LINK = re.compile(r"^\[[^\]]*\]\((.+)\)$")
+_T3_LINK = re.compile(rf"^t3-thread://v2/({_UUID})/({_THREAD})$")
+_HTTP = re.compile(rf"^https?://[^/]+/({_UUID})/([^/?#]+)/?(?:[?#].*)?$")
+
+
+class ThreadListUnavailable(Exception):
+    pass
+
+
+def parse_ref(text, default_env):
+    """Return (environment_id, thread_id) for a thread reference, or None."""
+    s = (text or "").strip()
+    m = _MD_LINK.match(s)
+    if m:
+        s = m.group(1).strip()
+    m = _T3_LINK.match(s)
+    if m:
+        return m.group(1), m.group(2)
+    m = _HTTP.match(s)
+    if m:
+        tid = urllib.parse.unquote(m.group(2))
+        return (m.group(1), tid) if re.fullmatch(_THREAD, tid) else None
+    if re.fullmatch(_THREAD, s):
+        return default_env, s
+    return None
+
+
+def build_url(env, thread_id, base=BASE):
+    q = lambda p: urllib.parse.quote(p, safe="")
+    return f"{base}/{q(env)}/{q(thread_id)}"
+
+
+def server_up(base=BASE, timeout=1.0):
+    try:
+        with urllib.request.urlopen(base + "/", timeout=timeout):
+            return True
+    except Exception:
+        return False
+
+
+def write_settings_extension(settings_file, ext_dir):
+    """Write an MV3 extension that copies the desktop's look settings into the tile's
+    localStorage before T3 starts. Without a settings file the script does nothing."""
+    os.makedirs(ext_dir, exist_ok=True)
+    manifest = {
+        "manifest_version": 3,
+        "name": "T3 tile settings",
+        "version": "1",
+        "content_scripts": [{
+            "matches": [BASE + "/*"],
+            "js": ["settings.js"],
+            "run_at": "document_start",
+        }],
+    }
+    try:
+        with open(settings_file) as f:
+            settings = json.dumps(json.load(f))
+        js = (f"try {{ localStorage.setItem({json.dumps(SETTINGS_KEY)}, "
+              f"{json.dumps(settings)}) }} catch (e) {{}}\n")
+    except (OSError, ValueError):
+        js = "// No desktop settings found; T3 keeps this tile's own settings.\n"
+    for name, body in (("manifest.json", json.dumps(manifest, indent=2)), ("settings.js", js)):
+        tmp = os.path.join(ext_dir, name + ".tmp")
+        with open(tmp, "w") as f:
+            f.write(body)
+        os.replace(tmp, os.path.join(ext_dir, name))
+
+
+def open_tile(url):
+    write_settings_extension(SETTINGS_FILE, EXT_DIR)
+    subprocess.Popen(
+        ["chromium", f"--user-data-dir={PROFILE}", f"--load-extension={EXT_DIR}", f"--app={url}"],
+        stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+        start_new_session=True,
+    )
+
+
+def notify(msg):
+    print(msg, file=sys.stderr)
+    try:
+        subprocess.run(["notify-send", "T3 tile", msg], check=False)
+    except OSError:
+        pass
+
+
+def recent_threads(db_path, limit=50):
+    """Live, top-level threads, newest first: [(thread_id, title, project_title)]."""
+    try:
+        con = sqlite3.connect(f"file:{urllib.parse.quote(db_path)}?mode=ro", uri=True)
+        try:
+            rows = con.execute(
+                """SELECT t.thread_id, t.title, COALESCE(p.title, '')
+                   FROM orchestration_v2_projection_threads t
+                   LEFT JOIN projection_projects p ON p.project_id = t.project_id
+                   WHERE t.archived_at IS NULL AND t.deleted_at IS NULL
+                     AND t.thread_id NOT LIKE 'thread:delegated-task:%'
+                   ORDER BY t.updated_at DESC LIMIT ?""",
+                (limit,),
+            ).fetchall()
+        finally:
+            con.close()
+    except sqlite3.Error as e:
+        raise ThreadListUnavailable(str(e)) from e
+    return [(tid, title or "Untitled", "" if proj == "No project" else proj)
+            for tid, title, proj in rows]
+
+
+def _env():
+    try:
+        with open(ENV_FILE) as f:
+            return f.read().strip()
+    except OSError:
+        return ""
+
+
+def _clipboard():
+    try:
+        return subprocess.run(["wl-paste", "--no-newline"], capture_output=True,
+                              text=True, timeout=2).stdout
+    except (OSError, subprocess.SubprocessError):
+        return ""
+
+
+def _open_thread(env, thread_id):
+    if not server_up():
+        notify("T3 Code is not running")
+        return 1
+    open_tile(build_url(env, thread_id))
+    return 0
+
+
+def _pick_inline():
+    try:
+        threads = recent_threads(DB_FILE)
+    except ThreadListUnavailable as e:
+        notify(f"Thread list unavailable: {e}")
+        return 1
+    lines = "".join(f"{title}{'  ·  ' + proj if proj else ''}\t{tid}\n"
+                    for tid, title, proj in threads)
+    r = subprocess.run(["fzf", "--with-nth=1", "--delimiter=\t", "--no-sort",
+                        "--prompt=T3 thread > "], input=lines, capture_output=False,
+                       stdout=subprocess.PIPE, text=True)
+    choice = r.stdout.strip()
+    if r.returncode != 0 or not choice:
+        return 0  # Esc: open nothing
+    return _open_thread(_env(), choice.split("\t")[-1])
+
+
+def main(argv):
+    if argv[:1] == ["--pick"]:
+        os.execvp("xdg-terminal-exec", ["xdg-terminal-exec", "--app-id=t3-tile-pick",
+                                        "-e", os.path.abspath(__file__), "--pick-inline"])
+    if argv[:1] == ["--pick-inline"]:
+        return _pick_inline()
+    if argv[:1] in (["-h"], ["--help"]):
+        print(__doc__)
+        return 0
+    ref = parse_ref(argv[0] if argv else _clipboard(), _env())
+    if not ref:
+        notify("No T3 thread on the clipboard" if not argv else f"Not a T3 thread: {argv[0]}")
+        return 1
+    return _open_thread(*ref)
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
