@@ -1,16 +1,19 @@
 #!/usr/bin/env bash
 # Claude Code Stop hook: sends a Telegram message when Claude finishes a turn,
 # and remembers which T3 thread each message came from so that a Telegram
-# reply can be routed back to it by ~/.claude/hooks/telegram-listener.sh.
+# reply can be routed back to it by ~/.claude/hooks/telegram-listener.py.
 # Credentials live in ~/.config/telegram-notify.env (TG_TOKEN, TG_CHAT_ID).
-# Delete that file or remove the hook from ~/.claude/settings.json to turn
-# this off.
+# It sends only in Away mode (`telegram-away on`, the bar bell or Super+Alt+A).
+# Delete the credentials file or remove the hook from ~/.claude/settings.json
+# to turn it off for good.
 
 env_file="$HOME/.config/telegram-notify.env"
 [ -r "$env_file" ] || exit 0
 # shellcheck disable=SC1090
 . "$env_file"
 [ -n "${TG_TOKEN:-}" ] && [ -n "${TG_CHAT_ID:-}" ] || exit 0
+# Away mode off: you are at the laptop, so send nothing. See bin/telegram-away.
+[ -e "$HOME/.local/state/telegram-notify/away" ] || exit 0
 
 input=$(cat)
 cwd=$(jq -r '.cwd // empty' <<<"$input" 2>/dev/null)
