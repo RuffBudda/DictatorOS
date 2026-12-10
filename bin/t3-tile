@@ -183,7 +183,7 @@ def _pick_inline():
 
 def main(argv):
     if argv[:1] == ["--pick"]:
-        os.execvp("xdg-terminal-exec", ["xdg-terminal-exec", "--app-id=t3-tile-pick",
+        os.execvp("xdg-terminal-exec", ["xdg-terminal-exec", "--app-id=dictatoros.t3-tile-pick",
                                         "-e", os.path.abspath(__file__), "--pick-inline"])
     if argv[:1] == ["--pick-inline"]:
         return _pick_inline()

@@ -76,3 +76,54 @@ class SettingsSync(unittest.TestCase):
             t.write_settings_extension(os.path.join(d, "missing.json"), ext)
             js = open(os.path.join(ext, "settings.js")).read()
             self.assertNotIn("setItem", js)
+
+
+class RecentThreads(unittest.TestCase):
+    def setUp(self):
+        self.dir = tempfile.TemporaryDirectory()
+        self.db = os.path.join(self.dir.name, "state.sqlite")
+        con = sqlite3.connect(self.db)
+        con.executescript("""
+            CREATE TABLE orchestration_v2_projection_threads(
+                thread_id TEXT, project_id TEXT, title TEXT, updated_at TEXT,
+                archived_at TEXT, deleted_at TEXT);
+            CREATE TABLE projection_projects(project_id TEXT, title TEXT);
+            INSERT INTO projection_projects VALUES ('p1', 'OryxBrain'), ('p0', 'No project');
+            INSERT INTO orchestration_v2_projection_threads VALUES
+                ('A', 'p1', 'Newest', '2026-12-10T10:00', NULL, NULL),
+                ('B', 'p0', 'Older', '2026-12-09T10:00', NULL, NULL),
+                ('C', 'p1', 'Archived', '2026-12-10T11:00', '2026-12-10', NULL),
+                ('D', 'p1', 'Deleted', '2026-12-10T12:00', NULL, '2026-12-10'),
+                ('thread:delegated-task:x', 'p1', 'Child', '2026-12-10T13:00', NULL, NULL);
+        """)
+        con.commit()
+        con.close()
+
+    def tearDown(self):
+        self.dir.cleanup()
+
+    def test_recent_threads_filters(self):
+        self.assertEqual([r[0] for r in t.recent_threads(self.db)], ["A", "B"])
+
+    def test_recent_threads_project_name(self):
+        rows = t.recent_threads(self.db)
+        self.assertEqual(rows[0][2], "OryxBrain")
+        self.assertEqual(rows[1][2], "")  # "No project" shows as no project
+
+    def test_recent_threads_schema_change(self):
+        con = sqlite3.connect(self.db)
+        con.execute("DROP TABLE projection_projects")
+        con.commit()
+        con.close()
+        with self.assertRaises(t.ThreadListUnavailable):
+            t.recent_threads(self.db)
+
+    def test_recent_threads_missing_db(self):
+        with self.assertRaises(t.ThreadListUnavailable):
+            t.recent_threads(os.path.join(self.dir.name, "nope.sqlite"))
+
+    def test_recent_threads_read_only(self):
+        before = os.stat(self.db).st_mtime_ns
+        t.recent_threads(self.db)
+        self.assertEqual(os.stat(self.db).st_mtime_ns, before)
+        self.assertEqual(sorted(os.listdir(self.dir.name)), ["state.sqlite"])

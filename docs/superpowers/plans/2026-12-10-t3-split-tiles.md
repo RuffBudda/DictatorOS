@@ -111,7 +111,7 @@ def test_server_down_is_reported(self):
 - Consumes: `build_url`, `server_up`, `open_tile`, `notify` from Task 2.
 - Produces:
   - `recent_threads(db_path: str, limit: int = 50) -> list[tuple[str, str, str]]` — `(thread_id, title, project_title)`, newest first.
-  - CLI: `t3-tile --pick` opens fzf in a terminal (`xdg-terminal-exec --app-id=t3-tile-pick -e t3-tile --pick-inline`); `--pick-inline` runs fzf on the current tty and calls `open_tile` for the choice.
+  - CLI: `t3-tile --pick` opens fzf in a terminal (`xdg-terminal-exec --app-id=dictatoros.t3-tile-pick -e t3-tile --pick-inline`); `--pick-inline` runs fzf on the current tty and calls `open_tile` for the choice.
 
 - [ ] **Step 1: Write the failing tests** against a temporary SQLite file that the test creates with the two tables and columns the real database has (`orchestration_v2_projection_threads(thread_id, project_id, title, updated_at, archived_at, deleted_at)`, `projection_projects(project_id, title)`):
 
@@ -145,7 +145,7 @@ def test_recent_threads_read_only(self):
 - Consumes: `t3-tile` CLI (Tasks 2-3), `TILE_CLASS` (Task 1).
 
 - [ ] **Step 1: Keys.** `o.bind("SUPER ALT + T", "T3 thread in a new tile", "t3-tile")` and `o.bind("SUPER SHIFT ALT + T", "Pick a T3 thread for a new tile", "t3-tile --pick")`. "This thread" means: press `mod+shift+c` in T3 (copy thread reference), then `SUPER ALT + T`.
-- [ ] **Step 2: Window rules.** `o.window(TILE_CLASS, { float = false })` and the same for `t3-tile-pick`. No other rules: the tile already inherits DictatorOS borders and the T3 Omarchy theme.
+- [ ] **Step 2: Window rules.** `o.window(TILE_CLASS, { float = false })` and the same for `dictatoros.t3-tile-pick`. No other rules: the tile already inherits DictatorOS borders and the T3 Omarchy theme.
 - [ ] **Step 3: Install.** `link bin/t3-tile ~/.local/bin/t3-tile` in `install.sh`.
 - [ ] **Step 4: Reload and check.** `hyprctl reload && hyprctl configerrors` → no errors. `omarchy menu keybindings --print | grep "T3"` → both keys listed. Press each key and check that a tile opens beside the current window, tiled, and that nothing floats.
 - [ ] **Step 5: README.** Decree line in the manifesto's voice (e.g. "Threads shall stand side by side"), and a section: the two keys, the `mod+shift+c` step, the one-time sign-in if Task 1 needed it, the memory per tile from Task 1.
