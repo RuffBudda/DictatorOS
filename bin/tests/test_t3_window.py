@@ -71,10 +71,11 @@ class SettingsSync(unittest.TestCase):
             js = read(os.path.join(ext, cs["js"][0]))
             self.assertIn('"t3code:client-settings:v1"', js)
             # The settings string inside the script decodes back to the file's JSON.
-            self.assertEqual(manifest["content_scripts"][0]["css"], ["window.css"])
-            css = read(os.path.join(ext, "window.css"))
-            self.assertIn("--font-sans:", css)
-            self.assertIn("sans-serif !important", css)
+            main = manifest["content_scripts"][1]
+            self.assertEqual(main["world"], "MAIN")
+            self.assertEqual(main["run_at"], "document_start")
+            self.assertIn("adoptedStyleSheets.includes(this)",
+                          read(os.path.join(ext, main["js"][0])))
             literal = re.search(r'setItem\((".*?"), (".*")\) \}', js).group(2)
             self.assertEqual(json.loads(json.loads(literal)),
                              {"fontSizeInterface": 16, "note": "a'b\"c</script>"})
@@ -171,7 +172,7 @@ class SettingsSyncEdges(unittest.TestCase):
             for th in threads:
                 th.join()
             self.assertEqual(errors, [])
-            self.assertEqual(sorted(os.listdir(ext)), ["manifest.json", "settings.js", "window.css"])
+            self.assertEqual(sorted(os.listdir(ext)), ["manifest.json", "no-theme-css.js", "settings.js"])
 
 
 class Picker(unittest.TestCase):

@@ -442,8 +442,8 @@ each one live. The main T3 window is not changed.
 - **A thread window is a Chromium app window** with its own profile, `~/.local/state/t3-windows`. Its
   sidebar and panel state are separate from the main window. At each launch, the
   desktop's settings (`~/.t3/userdata/client-settings.json`) are copied into it.
-  Thread windows use T3's own fonts, as the desktop window does, not the monospace font that the
-  Omarchy T3 theme sets.
+  Like the desktop window, thread windows use the theme's colours but not its custom CSS
+  (the monospace font, the red focus ring and the smaller corners).
 - **Pair once.** The first thread window shows "Pair with this environment". Run
   `t3 auth pairing create --base-url http://127.0.0.1:3773` and open the pair link in that
   window. The pairing lasts 30 days; after that, pair again.

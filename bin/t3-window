@@ -41,14 +41,16 @@ _T3_LINK = re.compile(rf"^t3-thread://v2/({_UUID})/({_THREAD})$")
 _HTTP = re.compile(rf"^https?://[^/]+/({_UUID})/([^/?#]+)/?(?:[?#].*)?$")
 
 
-# The Omarchy T3 theme's CSS sets every font to monospace. The desktop window shows T3's
-# own fonts, and that is the look wanted in thread windows too, so they put T3's defaults back.
-# !important beats the theme's plain custom-property declarations, whatever the order.
-WINDOW_CSS = """:root, :root.dark {
-  --font-sans: -apple-system, BlinkMacSystemFont, "Inter Variable", "Segoe UI", system-ui, sans-serif !important;
-  --font-mono: ui-monospace, "SF Mono", "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace !important;
-  --default-font-family: var(--font-sans) !important;
-}
+# The desktop window shows the theme's colours but not its custom CSS (monospace font,
+# red focus ring, smaller corners), and that is the look wanted here too. T3 puts the
+# theme CSS in the one stylesheet it adopts on the document, so this script, run in the
+# page before T3 starts, empties any stylesheet the document has adopted.
+NO_THEME_CSS_JS = """(() => {
+  const replaceSync = CSSStyleSheet.prototype.replaceSync;
+  CSSStyleSheet.prototype.replaceSync = function (text) {
+    return replaceSync.call(this, document.adoptedStyleSheets.includes(this) ? "" : text);
+  };
+})();
 """
 
 
@@ -100,8 +102,12 @@ def write_settings_extension(settings_file, ext_dir):
         "content_scripts": [{
             "matches": [BASE + "/*"],
             "js": ["settings.js"],
-            "css": ["window.css"],
             "run_at": "document_start",
+        }, {
+            "matches": [BASE + "/*"],
+            "js": ["no-theme-css.js"],
+            "run_at": "document_start",
+            "world": "MAIN",
         }],
     }
     try:
@@ -117,7 +123,7 @@ def write_settings_extension(settings_file, ext_dir):
     except OSError:
         changed = True
     files = (("manifest.json", json.dumps(manifest, indent=2)), ("settings.js", js),
-             ("window.css", WINDOW_CSS))
+             ("no-theme-css.js", NO_THEME_CSS_JS))
     for name, body in files:
         # A temporary file of its own per write: two launches at once must not collide.
         fd, tmp = tempfile.mkstemp(dir=ext_dir, prefix=f".{name}.")
