@@ -54,6 +54,20 @@ NO_THEME_CSS_JS = """(() => {
 """
 
 
+# In a narrow window T3 sizes the model selector for phones: 16 px text below 640 px,
+# and 12 px in the compact composer it shows in a tile. The main window always draws
+# it at 14 px, so thread windows pin it to that at any width. T3's 12 px is a Tailwind
+# !important utility in the "utilities" layer, and an !important rule in an earlier
+# layer ("theme") wins over it, where an unlayered one would lose.
+DESKTOP_SIZE_CSS = """@layer theme {
+  [data-chat-composer-form] button:has([data-chat-provider-model-picker-icon]) {
+    font-size: 0.875rem !important;
+    line-height: 1.25rem !important;
+  }
+}
+"""
+
+
 class ThreadListUnavailable(Exception):
     pass
 
@@ -102,6 +116,7 @@ def write_settings_extension(settings_file, ext_dir):
         "content_scripts": [{
             "matches": [BASE + "/*"],
             "js": ["settings.js"],
+            "css": ["desktop-size.css"],
             "run_at": "document_start",
         }, {
             "matches": [BASE + "/*"],
@@ -123,7 +138,7 @@ def write_settings_extension(settings_file, ext_dir):
     except OSError:
         changed = True
     files = (("manifest.json", json.dumps(manifest, indent=2)), ("settings.js", js),
-             ("no-theme-css.js", NO_THEME_CSS_JS))
+             ("no-theme-css.js", NO_THEME_CSS_JS), ("desktop-size.css", DESKTOP_SIZE_CSS))
     for name, body in files:
         # A temporary file of its own per write: two launches at once must not collide.
         fd, tmp = tempfile.mkstemp(dir=ext_dir, prefix=f".{name}.")

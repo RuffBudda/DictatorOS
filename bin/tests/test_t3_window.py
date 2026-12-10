@@ -172,7 +172,21 @@ class SettingsSyncEdges(unittest.TestCase):
             for th in threads:
                 th.join()
             self.assertEqual(errors, [])
-            self.assertEqual(sorted(os.listdir(ext)), ["manifest.json", "no-theme-css.js", "settings.js"])
+            self.assertEqual(sorted(os.listdir(ext)), ["desktop-size.css", "manifest.json", "no-theme-css.js", "settings.js"])
+
+
+class DesktopSize(unittest.TestCase):
+    def test_narrow_windows_keep_desktop_text_size(self):
+        with tempfile.TemporaryDirectory() as d:
+            ext = os.path.join(d, "ext")
+            t.write_settings_extension(os.path.join(d, "missing.json"), ext)
+            with open(os.path.join(ext, "manifest.json")) as f:
+                scripts = json.load(f)["content_scripts"]
+            self.assertIn("desktop-size.css", [c for s in scripts for c in s.get("css", [])])
+            with open(os.path.join(ext, "desktop-size.css")) as f:
+                css = f.read()
+            self.assertIn("button:has([data-chat-provider-model-picker-icon])", css)
+            self.assertIn("font-size: 0.875rem", css)
 
 
 class Picker(unittest.TestCase):
