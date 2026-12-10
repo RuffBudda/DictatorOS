@@ -74,6 +74,7 @@ link bin/fetch                                ~/.local/bin/neofetch
 link bin/downloads-host                       ~/.local/bin/downloads-host
 link bin/t3-window                            ~/.local/bin/t3-window
 link bin/telegram-away                        ~/.local/bin/telegram-away
+link bin/t3-orch                              ~/.local/bin/t3-orch
 
 chmod +x "$DOT"/bin/*
 

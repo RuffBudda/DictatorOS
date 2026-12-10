@@ -1,0 +1,139 @@
+#!/usr/bin/env python3
+"""What T3 Code's threads and their delegates are doing, as JSON for the bar.
+
+  t3-orch count               {"running": N}  delegates running now
+  t3-orch tree [--hours 24]   {"running": N, "roots": [...], "more": N}
+
+Each node: {"id", "title", "model", "status", "updated", "children", "more"}.
+Status: running, done, failed, stopped (cancelled/interrupted/rolled back) or
+idle (no run yet). Reads T3's database read-only; on any database problem it
+prints {"error": "..."} and exits 0, so the bar never breaks.
+"""
+import json
+import os
+import sqlite3
+import sys
+import urllib.parse
+from datetime import datetime, timedelta, timezone
+
+DB_FILE = os.environ.get("T3_ORCH_DB") or os.path.expanduser("~/.t3/userdata/statev2.sqlite")
+USAGE = "usage: t3-orch count | t3-orch tree [--hours N]"
+MAX_ROOTS = 15
+MAX_CHILDREN = 10
+MAX_DEPTH = 4
+STATUS = {"running": "running", "completed": "done", "failed": "failed"}
+
+_THREADS = """
+SELECT thread_id, title, updated_at,
+       json_extract(payload_json, '$.lineage.parentThreadId'),
+       json_extract(payload_json, '$.lineage.relationshipToParent'),
+       json_extract(payload_json, '$.modelSelection.model')
+FROM orchestration_v2_projection_threads
+WHERE archived_at IS NULL AND deleted_at IS NULL AND json_valid(payload_json)
+"""
+# The latest run of each thread (highest ordinal), and when the thread last had any run activity.
+_RUNS = """
+SELECT r.thread_id, r.status, json_extract(r.payload_json, '$.modelSelection.model'), a.last
+FROM orchestration_v2_projection_runs r
+JOIN (SELECT thread_id, MAX(ordinal) AS ord,
+             MAX(MAX(COALESCE(requested_at, '')), MAX(COALESCE(completed_at, ''))) AS last
+      FROM orchestration_v2_projection_runs GROUP BY thread_id) a
+  ON a.thread_id = r.thread_id AND a.ord = r.ordinal
+"""
+
+
+def short_model(model):
+    return (model or "").rsplit("/", 1)[-1]
+
+
+def clean_title(title):
+    t = " ".join((title or "").split())
+    if not t:
+        return "Untitled"
+    return t if len(t) <= 80 else t[:79] + "…"
+
+
+def _status(run_status):
+    if run_status is None:
+        return "idle"
+    return STATUS.get(run_status, "stopped")
+
+
+def load(db_path, hours, now):
+    con = sqlite3.connect(f"file:{urllib.parse.quote(db_path)}?mode=ro", uri=True)
+    try:
+        threads = con.execute(_THREADS).fetchall()
+        runs = {r[0]: r[1:] for r in con.execute(_RUNS).fetchall()}
+    finally:
+        con.close()
+
+    nodes, parent_of = {}, {}
+    for tid, title, updated, parent, rel, model in threads:
+        status, run_model, last = runs.get(tid, (None, None, ""))
+        nodes[tid] = {"id": tid, "title": clean_title(title),
+                      "model": short_model(run_model or model),
+                      "status": _status(status), "updated": max(updated or "", last or "")}
+        if parent and rel == "subagent":
+            parent_of[tid] = parent
+
+    children = {}
+    for tid, parent in parent_of.items():
+        if parent in nodes:
+            children.setdefault(parent, []).append(tid)
+
+    def build(tid, depth, seen):
+        node = dict(nodes[tid])
+        kids = [k for k in children.get(tid, []) if k not in seen] if depth < MAX_DEPTH else []
+        kids.sort(key=lambda k: nodes[k]["updated"], reverse=True)
+        node["children"] = [build(k, depth + 1, seen | {k}) for k in kids[:MAX_CHILDREN]]
+        node["more"] = max(0, len(kids) - MAX_CHILDREN)
+        return node
+
+    cutoff = (now - timedelta(hours=hours)).strftime("%Y-%m-%dT%H:%M:%S")
+    roots = [t for t in nodes if t not in parent_of and nodes[t]["updated"] >= cutoff]
+    roots.sort(key=lambda t: nodes[t]["updated"], reverse=True)
+    running = sum(1 for t in parent_of if nodes[t]["status"] == "running")
+    return {"running": running,
+            "roots": [build(t, 0, {t}) for t in roots[:MAX_ROOTS]],
+            "more": max(0, len(roots) - MAX_ROOTS)}
+
+
+def count(db_path):
+    con = sqlite3.connect(f"file:{urllib.parse.quote(db_path)}?mode=ro", uri=True)
+    try:
+        (n,) = con.execute(
+            """SELECT COUNT(*) FROM (""" + _RUNS + """) r
+               JOIN orchestration_v2_projection_threads t ON t.thread_id = r.thread_id
+               WHERE r.status = 'running' AND t.archived_at IS NULL AND t.deleted_at IS NULL
+                 AND json_valid(t.payload_json)
+                 AND json_extract(t.payload_json, '$.lineage.relationshipToParent') = 'subagent'"""
+        ).fetchone()
+    finally:
+        con.close()
+    return {"running": n}
+
+
+def main(argv):
+    hours = 24
+    if argv[:1] == ["tree"] and len(argv) in (1, 3):
+        if len(argv) == 3:
+            if argv[1] != "--hours" or not argv[2].isdigit():
+                print(USAGE, file=sys.stderr)
+                return 2
+            hours = int(argv[2])
+    elif argv != ["count"]:
+        print(USAGE, file=sys.stderr)
+        return 2
+    if not os.path.exists(DB_FILE):
+        print(json.dumps({"error": "T3 database not found"}))
+        return 0
+    try:
+        out = count(DB_FILE) if argv[0] == "count" else load(DB_FILE, hours, datetime.now(timezone.utc))
+    except sqlite3.Error as e:
+        out = {"error": f"T3 database unavailable: {e}"}
+    print(json.dumps(out, ensure_ascii=False))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
