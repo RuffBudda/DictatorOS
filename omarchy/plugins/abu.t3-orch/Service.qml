@@ -3,8 +3,9 @@ import Quickshell
 import Quickshell.Io
 
 // Polls bin/t3-orch. While the panel is closed: a cheap count every 10 s for the
-// bar. While it is open: the whole tree every 3 s. Rows are flattened here so the
-// widget only draws them.
+// bar. While it is open: the running threads every 3 s (`tree --running`). Rows
+// are flattened here so the widget only draws them, and replaced only when they
+// change, so rows don't redraw (and re-animate) on every poll.
 Item {
   id: root
 
@@ -66,7 +67,7 @@ Item {
 
   Process {
     id: tree
-    command: ["t3-orch", "tree"]
+    command: ["t3-orch", "tree", "--running"]
     stdout: StdioCollector {
       onStreamFinished: {
         try {
@@ -76,7 +77,8 @@ Item {
           var all = root.flatten(r.roots || [], 0, [])
           if (r.more > 0) all.push({ id: "", title: "", model: "", status: "", depth: 0, more: r.more })
           root.hiddenRows = Math.max(0, all.length - root.maxRows)
-          root.rows = all.slice(0, root.maxRows)
+          var next = all.slice(0, root.maxRows)
+          if (JSON.stringify(next) !== JSON.stringify(root.rows)) root.rows = next
           root.errorText = ""
         } catch (e) { root.errorText = "Couldn't read T3's threads" }
         root.loaded = true

@@ -20,6 +20,6 @@
     "description": "Running T3 delegates, their models and status.",
     "category": "Productivity",
     "allowMultiple": false,
-    "defaultSection": "right"
+    "defaultSection": "center"
   }
 }

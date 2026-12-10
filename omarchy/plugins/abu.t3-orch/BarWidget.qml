@@ -3,10 +3,11 @@ import qs.Commons
 import qs.Commons as Commons
 import qs.Ui
 
-// Robot in the bar: lit with a number while T3 delegates are running, dim when
-// none are. Click opens today's threads with their delegates nested under them,
-// each with its model and status; click a row to open that thread in its own
-// window (bin/t3-window). Data comes from the service (bin/t3-orch).
+// Tree icon left of the clock: lit with a number, gently breathing, while T3
+// delegates are running; dim when none are. Click opens the running threads with
+// their running delegates nested under them, each with its model and a pulsing
+// dot; click a row to open that thread in its own window (bin/t3-window). Data
+// comes from the service (bin/t3-orch tree --running).
 BarWidget {
   id: root
   moduleName: "abu.t3-orch"
@@ -44,13 +45,42 @@ BarWidget {
     id: button
     anchors.fill: parent
     bar: root.bar
-    text: root.running > 0 ? "\u{F06A9} " + Commons.I18n.formatNumber(root.running) : "\u{F06A9}"
+    text: root.running > 0 ? "\u{F04AA} " + Commons.I18n.formatNumber(root.running) : "\u{F04AA}"
     active: root.running > 0
     dimmed: root.running === 0
     tooltipText: root.running > 0
       ? strings.tn("tooltip.running", root.running).arg(Commons.I18n.formatNumber(root.running))
       : strings.t("tooltip.none")
     onPressed: function(mouseButton) { root.popupOpen = !root.popupOpen }
+
+    // Breathe while something runs. Constant motion, so linear-ish sine easing;
+    // off when animations are off (Style.duration returns 0).
+    SequentialAnimation on opacity {
+      running: root.running > 0 && Style.duration(1000) > 0
+      loops: Animation.Infinite
+      onRunningChanged: if (!running) button.opacity = 1
+      NumberAnimation { to: 0.5; duration: 1100; easing.type: Easing.InOutSine }
+      NumberAnimation { to: 1; duration: 1100; easing.type: Easing.InOutSine }
+    }
+  }
+
+  component PulseDot: Rectangle {
+    width: Style.space(7)
+    height: width
+    radius: width / 2
+    color: root.accent
+    SequentialAnimation on opacity {
+      running: Style.duration(1000) > 0
+      loops: Animation.Infinite
+      NumberAnimation { to: 0.25; duration: 700; easing.type: Easing.InOutSine }
+      NumberAnimation { to: 1; duration: 700; easing.type: Easing.InOutSine }
+    }
+    SequentialAnimation on scale {
+      running: Style.duration(1000) > 0
+      loops: Animation.Infinite
+      NumberAnimation { to: 0.7; duration: 700; easing.type: Easing.InOutSine }
+      NumberAnimation { to: 1; duration: 700; easing.type: Easing.InOutSine }
+    }
   }
 
   PopupCard {
@@ -77,7 +107,7 @@ BarWidget {
           spacing: Style.space(8)
           Label {
             anchors.verticalCenter: parent.verticalCenter
-            text: "\u{F06A9}"
+            text: "\u{F04AA}"
             color: root.accent
             font.pixelSize: Style.font.heading
           }
@@ -131,6 +161,25 @@ BarWidget {
             color: Qt.rgba(root.fg.r, root.fg.g, root.fg.b,
                            !row.isMore && rowHover.hovered ? 0.08 : (row.modelData.depth === 0 ? 0.045 : 0))
             HoverHandler { id: rowHover; cursorShape: row.isMore ? Qt.ArrowCursor : Qt.PointingHandCursor }
+
+            // A row that appears fades in and slides a few pixels, staggered by position.
+            required property int index
+            opacity: 0
+            transform: Translate { id: slide; x: -Style.space(6) }
+            Component.onCompleted: appear.start()
+            ParallelAnimation {
+              id: appear
+              SequentialAnimation {
+                PauseAnimation { duration: Style.duration(Math.min(row.index, 10) * 25) }
+                ParallelAnimation {
+                  NumberAnimation { target: row; property: "opacity"; to: 1; duration: Style.duration(180); easing.type: Easing.OutCubic }
+                  NumberAnimation {
+                    target: slide; property: "x"; to: 0; duration: Style.duration(180)
+                    easing.type: Easing.Bezier; easing.bezierCurve: Style.easeOut
+                  }
+                }
+              }
+            }
             TapHandler {
               enabled: !row.isMore
               onTapped: { if (root.service) root.service.open(row.modelData.id); root.close() }
@@ -178,18 +227,14 @@ BarWidget {
                 }
                 Label {
                   anchors.verticalCenter: parent.verticalCenter
-                  text: row.modelData.status ? strings.t("status." + row.modelData.status) : ""
+                  text: row.modelData.status === "running" ? strings.t("status.running") : ""   // only running matters here
                   color: root.statusColor(row.modelData.status)
                   opacity: row.modelData.status === "running" || row.modelData.status === "failed" ? 1 : 0.55
                   font.pixelSize: Style.font.caption
                 }
-                Rectangle {
+                PulseDot {
                   anchors.verticalCenter: parent.verticalCenter
                   visible: row.modelData.status === "running"
-                  width: Style.space(6)
-                  height: width
-                  radius: width / 2
-                  color: root.accent
                 }
               }
             }

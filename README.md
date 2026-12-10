@@ -472,15 +472,15 @@ It does that only in Away mode, so the phone stays quiet while you are at the la
 
 ### T3 orchestration view
 
-A robot in the bar shows how many T3 Code delegates (Codex, OpenCode or Claude threads that
+A tree icon left of the clock shows how many T3 Code delegates (Codex, OpenCode or Claude threads that
 another thread handed work to) are running now. It is dim when none are.
 
-- **Click it** for the threads active in the last 24 hours, newest first, with their
-  delegates nested under them. Each row shows the model and the status: running (with a
-  dot), failed, done, stopped or idle.
+- **Click it** for the threads that are running now, each with only its running
+  delegates under it, the model, and a pulsing dot. While anything runs, the icon breathes
+  gently (no motion when Omarchy animations are off).
 - **Click a row** to open that thread in its own window (`t3-window`).
 - It reads T3's database read-only through `bin/t3-orch` (`t3-orch count`,
-  `t3-orch tree [--hours N]`, JSON out). The count is checked every 10 seconds, and the
+  `t3-orch tree [--hours N] [--running]`, JSON out). The count is checked every 10 seconds, and the
   panel refreshes every 3 seconds while it is open.
 
 ### Agent desktops

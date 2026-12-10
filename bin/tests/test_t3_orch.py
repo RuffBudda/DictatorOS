@@ -151,6 +151,52 @@ class Tree(Base):
         self.assertEqual(self.load()["running"], 1)
 
 
+
+class RunningOnly(Base):
+    def load_running(self):
+        self.db.close()
+        return o.load(self.path, 24, NOW, running_only=True)
+
+    def test_keeps_only_running_paths(self):
+        self.db.thread("busy", "Busy root")
+        self.db.run("busy", "completed")
+        self.db.thread("c_run", parent="busy")
+        self.db.run("c_run", "running")
+        self.db.thread("c_done", parent="busy")
+        self.db.run("c_done", "completed")
+        self.db.thread("idle_root")
+        self.db.run("idle_root", "completed")
+        out = self.load_running()
+        self.assertEqual([r["id"] for r in out["roots"]], ["busy"])
+        self.assertEqual([c["id"] for c in out["roots"][0]["children"]], ["c_run"])
+        self.assertEqual(out["roots"][0]["more"], 0)
+
+    def test_running_grandchild_keeps_its_parent_chain(self):
+        self.db.thread("root")
+        self.db.thread("mid", parent="root")
+        self.db.run("mid", "completed")
+        self.db.thread("leaf", parent="mid")
+        self.db.run("leaf", "running")
+        out = self.load_running()
+        self.assertEqual(out["roots"][0]["children"][0]["children"][0]["id"], "leaf")
+
+    def test_running_root_without_delegates(self):
+        self.db.thread("solo")
+        self.db.run("solo", "running")
+        self.assertEqual([r["id"] for r in self.load_running()["roots"]], ["solo"])
+
+    def test_no_time_cutoff_for_running(self):
+        self.db.thread("long", hours_ago=40)
+        self.db.run("long", "running", hours_ago=40)
+        self.assertEqual([r["id"] for r in self.load_running()["roots"]], ["long"])
+
+    def test_nothing_running(self):
+        self.db.thread("root")
+        self.db.run("root", "completed")
+        out = self.load_running()
+        self.assertEqual((out["roots"], out["more"], out["running"]), ([], 0, 0))
+
+
 class Helpers(unittest.TestCase):
     def test_short_model(self):
         self.assertEqual(o.short_model("opencode-go/kimi-k3.1-pro"), "kimi-k3.1-pro")
@@ -176,10 +222,25 @@ class Cli(unittest.TestCase):
             self.assertIn("error", json.loads(r.stdout))
 
     def test_bad_args(self):
-        for args in ([], ["nope"], ["tree", "--hours"], ["tree", "--hours", "x"]):
+        for args in ([], ["nope"], ["tree", "--hours"], ["tree", "--hours", "x"], ["tree", "--bogus"],
+                     ["tree", "--running", "--running"]):
             r = self.run_cli(*args)
             self.assertEqual(r.returncode, 2, args)
             self.assertIn("usage", r.stderr.lower())
+
+    def test_tree_running_flag(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "s.sqlite")
+            db = Db(path)
+            db.thread("root")
+            db.thread("other")
+            db.thread("c1", parent="root")
+            db.run("c1", "running")
+            db.close()
+            out = json.loads(self.run_cli("tree", "--running", db=path).stdout)
+            self.assertEqual([r["id"] for r in out["roots"]], ["root"])
+            out = json.loads(self.run_cli("tree", "--running", "--hours", "5", db=path).stdout)
+            self.assertEqual([r["id"] for r in out["roots"]], ["root"])
 
     def test_count_on_db(self):
         with tempfile.TemporaryDirectory() as d:

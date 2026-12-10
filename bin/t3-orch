@@ -2,7 +2,11 @@
 """What T3 Code's threads and their delegates are doing, as JSON for the bar.
 
   t3-orch count               {"running": N}  delegates running now
-  t3-orch tree [--hours 24]   {"running": N, "roots": [...], "more": N}
+  t3-orch tree [--hours 24] [--running]
+                              {"running": N, "roots": [...], "more": N}
+                              --running: only threads that are running or have a
+                              running delegate, and only the running delegates
+                              under them (no time limit).
 
 Each node: {"id", "title", "model", "status", "updated", "children", "more"}.
 Status: running, done, failed, stopped (cancelled/interrupted/rolled back) or
@@ -17,7 +21,7 @@ import urllib.parse
 from datetime import datetime, timedelta, timezone
 
 DB_FILE = os.environ.get("T3_ORCH_DB") or os.path.expanduser("~/.t3/userdata/statev2.sqlite")
-USAGE = "usage: t3-orch count | t3-orch tree [--hours N]"
+USAGE = "usage: t3-orch count | t3-orch tree [--hours N] [--running]"
 MAX_ROOTS = 15
 MAX_CHILDREN = 10
 MAX_DEPTH = 4
@@ -59,7 +63,7 @@ def _status(run_status):
     return STATUS.get(run_status, "stopped")
 
 
-def load(db_path, hours, now):
+def load(db_path, hours, now, running_only=False):
     con = sqlite3.connect(f"file:{urllib.parse.quote(db_path)}?mode=ro", uri=True)
     try:
         threads = con.execute(_THREADS).fetchall()
@@ -81,16 +85,24 @@ def load(db_path, hours, now):
         if parent in nodes:
             children.setdefault(parent, []).append(tid)
 
+    def busy(tid, seen):
+        """Running itself, or a delegate somewhere below it is."""
+        return nodes[tid]["status"] == "running" or any(
+            busy(k, seen | {k}) for k in children.get(tid, []) if k not in seen)
+
     def build(tid, depth, seen):
         node = dict(nodes[tid])
         kids = [k for k in children.get(tid, []) if k not in seen] if depth < MAX_DEPTH else []
+        if running_only:
+            kids = [k for k in kids if busy(k, seen | {k})]
         kids.sort(key=lambda k: nodes[k]["updated"], reverse=True)
         node["children"] = [build(k, depth + 1, seen | {k}) for k in kids[:MAX_CHILDREN]]
         node["more"] = max(0, len(kids) - MAX_CHILDREN)
         return node
 
     cutoff = (now - timedelta(hours=hours)).strftime("%Y-%m-%dT%H:%M:%S")
-    roots = [t for t in nodes if t not in parent_of and nodes[t]["updated"] >= cutoff]
+    roots = [t for t in nodes if t not in parent_of
+             and (busy(t, {t}) if running_only else nodes[t]["updated"] >= cutoff)]
     roots.sort(key=lambda t: nodes[t]["updated"], reverse=True)
     running = sum(1 for t in parent_of if nodes[t]["status"] == "running")
     return {"running": running,
@@ -114,13 +126,17 @@ def count(db_path):
 
 
 def main(argv):
-    hours = 24
-    if argv[:1] == ["tree"] and len(argv) in (1, 3):
-        if len(argv) == 3:
-            if argv[1] != "--hours" or not argv[2].isdigit():
+    hours, running_only = 24, False
+    if argv[:1] == ["tree"]:
+        rest = argv[1:]
+        while rest:
+            if rest[0] == "--running" and not running_only:
+                running_only, rest = True, rest[1:]
+            elif rest[0] == "--hours" and len(rest) > 1 and rest[1].isdigit():
+                hours, rest = int(rest[1]), rest[2:]
+            else:
                 print(USAGE, file=sys.stderr)
                 return 2
-            hours = int(argv[2])
     elif argv != ["count"]:
         print(USAGE, file=sys.stderr)
         return 2
@@ -128,7 +144,7 @@ def main(argv):
         print(json.dumps({"error": "T3 database not found"}))
         return 0
     try:
-        out = count(DB_FILE) if argv[0] == "count" else load(DB_FILE, hours, datetime.now(timezone.utc))
+        out = count(DB_FILE) if argv[0] == "count" else load(DB_FILE, hours, datetime.now(timezone.utc), running_only)
     except sqlite3.Error as e:
         out = {"error": f"T3 database unavailable: {e}"}
     print(json.dumps(out, ensure_ascii=False))
