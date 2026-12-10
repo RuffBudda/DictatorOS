@@ -6,6 +6,11 @@ _spec = importlib.util.spec_from_loader("t3_tile", _loader)
 t = importlib.util.module_from_spec(_spec)
 _loader.exec_module(t)
 
+def read(path):
+    with open(path) as f:
+        return f.read()
+
+
 ENV = "faeb4a2d-8307-45a1-be4d-070668a598c1"
 TID = "c2e354e4-498e-45a7-8383-72b20938c371"
 DEL = "thread:delegated-task:command%3Amcp%3A5b24%3Adelegate-task%3Abb10"
@@ -58,16 +63,16 @@ class SettingsSync(unittest.TestCase):
                 json.dump({"fontSizeInterface": 16, "note": "a'b\"c</script>"}, f)
             ext = os.path.join(d, "ext")
             t.write_settings_extension(src, ext)
-            manifest = json.load(open(os.path.join(ext, "manifest.json")))
+            manifest = json.loads(read(os.path.join(ext, "manifest.json")))
             self.assertEqual(manifest["manifest_version"], 3)
             cs = manifest["content_scripts"][0]
             self.assertEqual(cs["matches"], ["http://127.0.0.1:3773/*"])
             self.assertEqual(cs["run_at"], "document_start")
-            js = open(os.path.join(ext, cs["js"][0])).read()
+            js = read(os.path.join(ext, cs["js"][0]))
             self.assertIn('"t3code:client-settings:v1"', js)
             # The settings string inside the script decodes back to the file's JSON.
             self.assertEqual(manifest["content_scripts"][0]["css"], ["tile.css"])
-            css = open(os.path.join(ext, "tile.css")).read()
+            css = read(os.path.join(ext, "tile.css"))
             self.assertIn("--font-sans:", css)
             self.assertIn("sans-serif !important", css)
             literal = re.search(r'setItem\((".*?"), (".*")\) \}', js).group(2)
@@ -78,7 +83,7 @@ class SettingsSync(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             ext = os.path.join(d, "ext")
             t.write_settings_extension(os.path.join(d, "missing.json"), ext)
-            js = open(os.path.join(ext, "settings.js")).read()
+            js = read(os.path.join(ext, "settings.js"))
             self.assertNotIn("setItem", js)
 
 
@@ -131,3 +136,72 @@ class RecentThreads(unittest.TestCase):
         t.recent_threads(self.db)
         self.assertEqual(os.stat(self.db).st_mtime_ns, before)
         self.assertEqual(sorted(os.listdir(self.dir.name)), ["state.sqlite"])
+
+
+class SettingsSyncEdges(unittest.TestCase):
+    def test_reports_change_only_when_settings_change(self):
+        with tempfile.TemporaryDirectory() as d:
+            src, ext = os.path.join(d, "s.json"), os.path.join(d, "ext")
+            with open(src, "w") as f:
+                json.dump({"a": 1}, f)
+            self.assertTrue(t.write_settings_extension(src, ext))
+            self.assertFalse(t.write_settings_extension(src, ext))
+            with open(src, "w") as f:
+                json.dump({"a": 2}, f)
+            self.assertTrue(t.write_settings_extension(src, ext))
+
+    def test_overlapping_launches(self):
+        import threading
+        with tempfile.TemporaryDirectory() as d:
+            src, ext = os.path.join(d, "s.json"), os.path.join(d, "ext")
+            with open(src, "w") as f:
+                json.dump({"a": 1}, f)
+            errors = []
+
+            def run():
+                try:
+                    for _ in range(50):
+                        t.write_settings_extension(src, ext)
+                except Exception as e:  # noqa: BLE001
+                    errors.append(e)
+
+            threads = [threading.Thread(target=run) for _ in range(4)]
+            for th in threads:
+                th.start()
+            for th in threads:
+                th.join()
+            self.assertEqual(errors, [])
+            self.assertEqual(sorted(os.listdir(ext)), ["manifest.json", "settings.js", "tile.css"])
+
+
+class Picker(unittest.TestCase):
+    THREADS = [("id-a", "Tab\there", "Proj"), ("id-b", "two\nlines", ""), ("id-c", "plain", "P\tQ")]
+
+    def test_one_row_per_thread_without_tabs_in_labels(self):
+        rows = t.picker_lines(self.THREADS).splitlines()
+        self.assertEqual(len(rows), 3)
+        for row in rows:
+            self.assertEqual(row.count("\t"), 1)
+        self.assertIn("Tab here", rows[0])
+        self.assertIn("two lines", rows[1])
+
+    def test_each_row_maps_to_its_thread(self):
+        rows = t.picker_lines(self.THREADS).splitlines()
+        self.assertEqual([t.picked_thread(r + "\n", self.THREADS) for r in rows],
+                         ["id-a", "id-b", "id-c"])
+
+    def test_garbage_choice_maps_to_nothing(self):
+        for choice in ["", "\n", "here", "9\tx", "-1\tx"]:
+            self.assertIsNone(t.picked_thread(choice, self.THREADS))
+
+
+class OpenThreadErrors(unittest.TestCase):
+    def test_missing_environment_id_is_reported(self):
+        seen = []
+        orig = t.notify
+        t.notify = seen.append
+        try:
+            self.assertEqual(t._open_thread("", TID), 1)
+        finally:
+            t.notify = orig
+        self.assertTrue(seen and "environment id" in seen[0])
