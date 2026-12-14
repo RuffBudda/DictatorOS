@@ -5,3 +5,4 @@ updates/
 desktop-mcp/node_modules/
 omarchy/plugins/abu.agents/
 omarchy/icons/
+__pycache__/
