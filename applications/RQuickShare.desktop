@@ -1,0 +1,8 @@
+[Desktop Entry]
+Categories=Network;
+Exec=rquickshare
+Icon=rquickshare
+Name=Quickshare
+Comment=Send and receive files with Android Quick Share
+Terminal=false
+Type=Application

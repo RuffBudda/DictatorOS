@@ -152,6 +152,8 @@
 - Clone the repository to **`~/dotfiles`**. The scripts and the key bindings use that path.
 - Packages (from the official Arch repositories):
   `ttf-jetbrains-mono mission-center nwg-displays openvpn networkmanager-openvpn`
+- **Quickshare** (`r-quick-share-bin`, AUR), for Quick Share file transfers with Android
+  phones. `install.sh` shows it in the app menu as **Quickshare**.
 - Optional:
   - [`gh`](https://cli.github.com), with a sign-in, for the GitHub graph widget.
   - A WHOOP account and a WHOOP developer app, for the WHOOP rings plugin
@@ -166,6 +168,7 @@ git clone https://github.com/RuffBudda/DictatorOS.git ~/dotfiles
 ~/dotfiles/install.sh                 # user config (safe to re-run)
 sudo ~/dotfiles/system/install.sh     # system tweaks (safe to re-run)
 sudo pacman -S --needed ttf-jetbrains-mono mission-center nwg-displays openvpn networkmanager-openvpn
+yay -S --needed r-quick-share-bin
 omarchy theme set red
 ```
 
