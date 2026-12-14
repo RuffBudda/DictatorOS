@@ -179,6 +179,7 @@ configuration again.
 - `hypr/` → `~/.config/hypr/` (bindings, desktops, tiling, monitors, input, look and feel, screen-share picker)
 - `omarchy/shell.json`, `omarchy/plugins/abu.*`, `omarchy/themes/red`, `omarchy/hooks/…`, `omarchy/branding/…` → `~/.config/omarchy/`
 - `applications/*.desktop` → `~/.local/share/applications/`
+- `autostart/RQuickShare.desktop` → `~/.config/autostart/` (starts Quickshare at login)
 - `fastfetch/config.jsonc` → `~/.config/fastfetch/`. `bin/fetch` → `~/.local/bin/fetch` and `~/.local/bin/neofetch`.
 
 It also changes `~/.config/chromium-flags.conf`. It sets vertical tabs and the

@@ -29,6 +29,7 @@ link applications/rmdesk.desktop                ~/.local/share/applications/rmde
 link applications/nodeterm.desktop              ~/.local/share/applications/nodeterm.desktop
 link applications/opencode.desktop              ~/.local/share/applications/opencode.desktop
 link applications/RQuickShare.desktop           ~/.local/share/applications/RQuickShare.desktop
+link autostart/RQuickShare.desktop              ~/.config/autostart/RQuickShare.desktop
 link icons/rmdesk.svg                           ~/.local/share/icons/hicolor/scalable/apps/rmdesk.svg
 link icons/hicolor/256x256/apps/nodeterm.png    ~/.local/share/icons/hicolor/256x256/apps/nodeterm.png
 link icons/hicolor/256x256/apps/opencode.png    ~/.local/share/icons/hicolor/256x256/apps/opencode.png
