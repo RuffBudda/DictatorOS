@@ -1,0 +1,19 @@
+#!/bin/bash
+# Unmute the laptop's built-in mic and set it to a sane level.
+# Runs once at login (hypr/mic.lua). WirePlumber restores whatever state was
+# saved last, so a mute (mic-mute key, an app) survived reboots. At 100% the
+# input clipped (constant full-scale noise), so 40% is the working level.
+#
+# usage: mic-unmute [volume%]   (default 40%)
+set -u
+MIC=alsa_input.pci-0000_c4_00.6.analog-stereo
+VOL=${1:-40%}
+
+# PipeWire/WirePlumber may still be starting at login: wait up to 30 s.
+for _ in $(seq 30); do
+  pactl list sources short 2>/dev/null | grep -q "$MIC" && break
+  sleep 1
+done
+
+pactl set-source-mute "$MIC" 0 || exit 1
+pactl set-source-volume "$MIC" "$VOL"
