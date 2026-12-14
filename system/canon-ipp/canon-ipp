@@ -1,0 +1,121 @@
+#!/usr/bin/python3 -I
+# CUPS backend: send PDF jobs to printers whose IPP replies libcups can't parse
+# (e.g. Canon iR-ADV firmware that mixes a collection into media-col-supported).
+# Device URI: canon-ipp://HOST[:PORT]/PATH   (uses plain HTTP IPP)
+# Set CANON_IPP_VALIDATE=1 to send Validate-Job instead of Print-Job (no printing).
+import os, sys, struct, time, urllib.request, urllib.parse
+
+if len(sys.argv) == 1:
+    print('network canon-ipp "Unknown" "Canon IPP (workaround)"')
+    sys.exit(0)
+if len(sys.argv) not in (6, 7):
+    print("Usage: canon-ipp job-id user title copies options [file]", file=sys.stderr)
+    sys.exit(1)
+
+job_id, user, title, copies, options = sys.argv[1:6]
+data = open(sys.argv[6], "rb").read() if len(sys.argv) == 7 else sys.stdin.buffer.read()
+uri = os.environ.get("DEVICE_URI", "")
+u = urllib.parse.urlparse(uri)
+host, port, path = u.hostname, u.port or 631, u.path or "/ipp/print"
+http_url = f"http://{host}:{port}{path}"
+printer_uri = f"ipp://{host}:{port}{path}"
+
+def opts(s):
+    o = {}
+    for tok in s.split():
+        k, _, v = tok.partition("=")
+        o[k] = v if v else "true"
+    return o
+o = opts(options)
+
+def a(tag, name, val):
+    n = name.encode()
+    v = val if isinstance(val, bytes) else str(val).encode()
+    return bytes([tag]) + struct.pack(">H", len(n)) + n + struct.pack(">H", len(v)) + v
+i32 = lambda x: struct.pack(">i", int(x))
+
+def req(op, rid, oper_extra=b"", job=b"", body=b""):
+    h = struct.pack(">BBHI", 2, 0, op, rid) + b"\x01"
+    h += a(0x47, "attributes-charset", "utf-8") + a(0x48, "attributes-natural-language", "en")
+    h += a(0x45, "printer-uri", printer_uri) + oper_extra
+    if job:
+        h += b"\x02" + job
+    h += b"\x03"
+    r = urllib.request.Request(http_url, data=h + body,
+                               headers={"Content-Type": "application/ipp"})
+    with urllib.request.urlopen(r, timeout=120) as resp:
+        return resp.read()
+
+def parse(d):
+    out, i, name = {}, 8, None
+    while i < len(d):
+        t = d[i]; i += 1
+        if t < 0x10:
+            if t == 3: break
+            continue
+        nl = struct.unpack(">H", d[i:i+2])[0]; i += 2; n = d[i:i+nl]; i += nl
+        vl = struct.unpack(">H", d[i:i+2])[0]; i += 2; v = d[i:i+vl]; i += vl
+        if nl: name = n.decode(errors="replace")
+        if t in (0x21, 0x23) and vl == 4: v = struct.unpack(">i", v)[0]
+        elif t >= 0x40: v = v.decode(errors="replace")
+        out.setdefault(name, []).append(v)
+    return struct.unpack(">H", d[2:4])[0], out
+
+# Map CUPS/PPD options to IPP job attributes
+MEDIA = {"A4": "iso_a4_210x297mm", "A3": "iso_a3_297x420mm", "A5": "iso_a5_148x210mm",
+         "Letter": "na_letter_8.5x11in", "Legal": "na_legal_8.5x14in",
+         "Tabloid": "na_ledger_11x17in"}
+SIDES = {"None": "one-sided", "DuplexNoTumble": "two-sided-long-edge",
+         "DuplexTumble": "two-sided-short-edge"}
+job = b""
+ncopies = max(1, int(copies or 1))
+if ncopies > 1:
+    job += a(0x21, "copies", i32(ncopies))
+ps = o.get("PageSize") or o.get("media")
+if ps in MEDIA: job += a(0x44, "media", MEDIA[ps])
+if o.get("Duplex") in SIDES: job += a(0x44, "sides", SIDES[o["Duplex"]])
+elif o.get("sides"): job += a(0x44, "sides", o["sides"])
+cm = o.get("ColorModel") or o.get("print-color-mode")
+if cm:
+    job += a(0x44, "print-color-mode", "monochrome" if cm.lower() in ("gray", "grey", "monochrome") else "color")
+if o.get("Collate", "true").lower() in ("true", "on") and ncopies > 1:
+    job += a(0x44, "multiple-document-handling", "separate-documents-collated-copies")
+
+oper = a(0x42, "requesting-user-name", user or "anonymous") + a(0x42, "job-name", (title or "job")[:255])
+fmt = "image/pwg-raster" if data[:4] == b"RaS2" else "image/urf" if data[:8] == b"UNIRAST\0" else "application/pdf"
+oper += a(0x49, "document-format", fmt)
+validate = os.environ.get("CANON_IPP_VALIDATE") == "1"
+
+print(f"INFO: Sending job to {printer_uri}", file=sys.stderr)
+try:
+    resp = req(0x0004 if validate else 0x0002, 1, oper, job, b"" if validate else data)
+except Exception as e:
+    print(f"ERROR: Unable to contact printer: {e}", file=sys.stderr)
+    sys.exit(6)  # CUPS_BACKEND_RETRY: retry job later
+status, attrs = parse(resp)
+if status >= 0x0100:
+    print(f"ERROR: Printer rejected job, IPP status 0x{status:04x} {attrs.get('status-message')}", file=sys.stderr)
+    sys.exit(5)  # CUPS_BACKEND_CANCEL: drop this job, keep the queue enabled
+if validate:
+    print(f"INFO: Validate-Job OK (status 0x{status:04x})", file=sys.stderr)
+    sys.exit(0)
+
+rjob = attrs.get("job-id", [None])[0]
+print(f"INFO: Printer accepted job {rjob}", file=sys.stderr)
+STATES = {3: "pending", 4: "held", 5: "processing", 6: "stopped", 7: "canceled", 8: "aborted", 9: "completed"}
+deadline = time.time() + 600
+while rjob and time.time() < deadline:
+    time.sleep(3)
+    try:
+        st, ja = parse(req(0x0009, 2, a(0x21, "job-id", i32(rjob))))
+    except Exception:
+        continue
+    s = ja.get("job-state", [0])[0]
+    print(f"STATE: {' '.join(ja.get('job-state-reasons', []))}", file=sys.stderr)
+    if s == 9:
+        print("INFO: Printer reports job completed", file=sys.stderr)
+        sys.exit(0)
+    if s in (7, 8):
+        print(f"ERROR: Printer {STATES[s]} job {rjob}: {ja.get('job-state-reasons')}", file=sys.stderr)
+        sys.exit(5)  # CUPS_BACKEND_CANCEL: a cancel at the printer must not disable the queue
+sys.exit(0)
