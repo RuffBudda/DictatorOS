@@ -842,14 +842,19 @@ Omarchy updates cannot change your setup without your approval:
      ignores these files, and they stay only on your computer.
    - The script restores your version and sends you a notification.
    - To apply a change that you want, run `git -C ~/dotfiles apply updates/<file>.patch`.
+   - Files that you changed before the update started are your own edits. The script does
+     not save or restore them; it lists them in a warning so you can commit or discard them.
 2. **System changes**: After the related updates, the pacman hook from `system/install.sh`
    applies these settings again: the boot menu, the YouTube block and the lid setting. A
    second hook from `system/splash/install.sh` applies the login and unlock screens again.
+   If it has to put the unlock screen back, it also rebuilds the boot image, so you do not
+   need to run `sudo limine-mkinitcpio` yourself.
 3. **Health checks**: The post-update check also gives warnings about Hyprland configuration
    errors and custom widgets that do not load. It also tells you if the unpatched Network
    Displays comes back.
 
-To do the check at a different time, run `~/dotfiles/bin/dotfiles-check`.
+To do the check at a different time, run `~/dotfiles/bin/dotfiles-check`. Run this way, it
+only reports uncommitted edits and restores nothing.
 
 ## Customising
 

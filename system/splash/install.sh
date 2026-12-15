@@ -82,6 +82,7 @@ login|boot|reapply)
     install -D -m 644 -o root -g root "$here/shutdown.png" "$lib/shutdown.png"
     install -D -m 755 -o root -g root "$here/install.sh" "$lib/install.sh"
   fi
+  reinstalled=0
   for f in "${files[@]}"; do
     [[ -f $ui/$f.qml ]] || continue
     current=$(sum "$ui/$f.qml")
@@ -90,13 +91,23 @@ login|boot|reapply)
     elif [[ $current == "$(sum "$lib/$f.stock.qml")" ]]; then
       install -m 644 -o root -g root "$lib/$f.qml" "$ui/$f.qml"
       echo "dotfiles: DictatorOS $f.qml installed"
+      reinstalled=1
     else
       echo "dotfiles: Omarchy changed $f.qml; the DictatorOS version was NOT applied." >&2
       echo "          Port system/splash/$f.qml to the new version, then run this again." >&2
     fi
   done
   crown
-  [[ $mode == reapply ]] && exit 0
+  if [[ $mode == reapply ]]; then
+    # The boot image copies these files when it is built. An update that brings
+    # a new kernel and new Omarchy files builds it while Omarchy's own files are
+    # in place, so build it again now that the DictatorOS ones are back.
+    if (( reinstalled )) && [[ $(<"$marker") == boot ]]; then
+      echo "dotfiles: rebuilding the boot image for the DictatorOS unlock screen"
+      rebuild
+    fi
+    exit 0
+  fi
 
   cat >"$unit.path" <<UNIT
 [Unit]

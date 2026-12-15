@@ -13,17 +13,40 @@ notify() { omarchy-notification-send -u critical -g 󰑓 "$@"; }
 # 2. Did the update edit your settings (through the symlinks)? Keep yours:
 #    save the update's edits as a patch to review, then restore the
 #    committed version. Apply a suggestion later with: git -C ~/dotfiles apply <patch>
-changed=$(git -C "$DOT" diff --name-only 2>/dev/null)
-if [[ -n $changed ]]; then
+#    Files you edited yourself before the update started are left alone and
+#    reported, so your uncommitted work is never mistaken for the update's.
+#    Run by hand (not from `omarchy update`), nothing is restored.
+update_start() {   # epoch seconds when the running `omarchy update` began, if any
+  local pid=$PPID comm
+  while [[ -n $pid && $pid -gt 1 ]]; do
+    comm=$(ps -o comm= -p "$pid" 2>/dev/null)
+    if [[ $comm == omarchy-update ]]; then
+      echo $(( $(date +%s) - $(ps -o etimes= -p "$pid") ))
+      return
+    fi
+    pid=$(ps -o ppid= -p "$pid" 2>/dev/null | tr -d ' ')
+  done
+}
+since=$(update_start)
+mine=() theirs=()
+while IFS= read -r f; do
+  [[ -n $f ]] || continue
+  mtime=$(stat -c %Y "$DOT/$f" 2>/dev/null || echo "${since:-0}")
+  if [[ -n $since ]] && (( mtime >= since )); then theirs+=("$f"); else mine+=("$f"); fi
+done < <(git -C "$DOT" diff --name-only 2>/dev/null)
+if (( ${#theirs[@]} )); then
   ver=$(pacman -Q omarchy 2>/dev/null | awk '{print $2}')
   mkdir -p "$DOT/updates"
   patch="$DOT/updates/omarchy-${ver:-update}-$(date +%Y%m%d-%H%M)-suggested.patch"
-  git -C "$DOT" diff >"$patch"
-  (cd "$DOT" && git checkout -- $changed)
+  git -C "$DOT" diff -- "${theirs[@]}" >"$patch"
+  git -C "$DOT" checkout -- "${theirs[@]}"
   hyprctl reload >/dev/null 2>&1
   notify "Omarchy update suggested changes — your settings were kept" \
     "Saved for review: ~/dotfiles/updates/$(basename "$patch"). Click to view." \
     --exec omarchy-launch-floating-terminal-with-presentation "less -R $patch"
+fi
+if (( ${#mine[@]} )); then
+  problems+=("Uncommitted edits in ~/dotfiles (yours, kept as they are; commit or discard them): ${mine[*]}")
 fi
 
 # 2b. The agents panel copy follows Omarchy's version (install.sh refreshes it).
