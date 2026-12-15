@@ -154,6 +154,33 @@ Item {
   // to drop the content-free companion some web apps send right after it.
   property var lastRealBySummary: ({})
 
+  // Cards waiting for their deferred insert, by a running number.
+  property var pendingPopups: ({})
+  property int pendingSeq: 0
+
+  // Take cards off the screen by summary substring, including any that arrived
+  // but are not on the screen yet. Returns true if any matched.
+  function dismissBySummary(summary) {
+    var needle = String(summary || "")
+    if (!needle) return false
+    var hit = false
+    for (var i = popupModel.count - 1; i >= 0; i--) {
+      var row = popupModel.get(i)
+      if (row && String(row.summary || "").indexOf(needle) !== -1) {
+        dismissPopup(i)
+        hit = true
+      }
+    }
+    for (var key in pendingPopups) {
+      var pending = pendingPopups[key]
+      if (pending.summary.indexOf(needle) !== -1) {
+        pending.dismissed = true
+        hit = true
+      }
+    }
+    return hit
+  }
+
   function handleNotification(notification) {
     var now = Date.now()
     if (NotificationLogic.isShadowFiller(notification.summary, notification.body, lastRealBySummary, now, 3000)) {
@@ -194,15 +221,32 @@ Item {
 
     persistPopupFile(snapshot)
     watchForUpdates(notification, snapshot)
+    // Until the deferred insert runs, the card is only on pendingPopups, so a
+    // dismiss by summary in that gap can still find it (see dismissBySummary).
+    var pending = { summary: String(snapshot.summary || ""), dismissed: false }
+    var pendingKey = String(++pendingSeq)
+    pendingPopups[pendingKey] = pending
     // Qt.callLater avoids "QV4::Object::insertMember" crashes when a
     // Repeater is mid-incubation while we mutate its model.
     Qt.callLater(function() {
+      delete service.pendingPopups[pendingKey]
       removePopupsByOriginalId(snapshot.originalId, NotificationLogic.popupFileName(snapshot))
       popupModel.insert(0, snapshot)
       // An update that arrived while the insert was deferred found no row to
       // write to, and a property that already changed will not change again.
       // Reading the object once the row exists catches up on it.
       service.refreshPopup(notification, snapshot.originalId, snapshot.timestamp)
+      // Dismissed before it reached the screen: take it off the normal way,
+      // so it still goes to history and the sender hears it was dismissed.
+      if (pending.dismissed) {
+        for (var i = 0; i < popupModel.count; i++) {
+          var row = popupModel.get(i)
+          if (row && row.originalId === snapshot.originalId && row.timestamp === snapshot.timestamp) {
+            service.dismissPopup(i)
+            break
+          }
+        }
+      }
     })
   }
 
@@ -919,17 +963,7 @@ Item {
     // Take a toast off the screen by summary substring, used by the
     // first-run notifications once their action has been clicked.
     function dismiss(summary: string): string {
-      var needle = String(summary || "")
-      if (!needle) return "none"
-      var hit = false
-      for (var i = popupModel.count - 1; i >= 0; i--) {
-        var row = popupModel.get(i)
-        if (row && String(row.summary || "").indexOf(needle) !== -1) {
-          service.dismissPopup(i)
-          hit = true
-        }
-      }
-      return hit ? "ok" : "none"
+      return service.dismissBySummary(summary) ? "ok" : "none"
     }
 
     function ping(): string { return "ok" }
