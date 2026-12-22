@@ -17,7 +17,7 @@ hl.monitor({
     transform = 0
 })
 hl.monitor({
-    output = "desc:Ancor Communications Inc ASUS PB287Q 0x00022D62",
+    output = "desc:Ancor Communications Inc ASUS PB287Q 0x00022D0D",
     mode = "2560x1440@59.95",
     position = "1600x0",
     scale = 1,
