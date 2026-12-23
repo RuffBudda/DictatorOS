@@ -5,7 +5,7 @@
 ![Omarchy 4.6](https://img.shields.io/badge/Omarchy-4.6-e5383b?style=flat-square&labelColor=0a0a0a) ![Hyprland 0.56 Lua](https://img.shields.io/badge/Hyprland-0.56%20(Lua)-e5383b?style=flat-square&labelColor=0a0a0a) ![Arch Linux](https://img.shields.io/badge/Arch-Linux-e5383b?style=flat-square&labelColor=0a0a0a&logo=archlinux&logoColor=e5383b) ![License: MIT](https://img.shields.io/badge/License-MIT-e5383b?style=flat-square&labelColor=0a0a0a) ![Floating windows: banned](https://img.shields.io/badge/floating%20windows-banned-e5383b?style=flat-square&labelColor=0a0a0a) ![Focus stealing: illegal](https://img.shields.io/badge/focus%20stealing-illegal-e5383b?style=flat-square&labelColor=0a0a0a) ![Colours: red and black](https://img.shields.io/badge/colours-red%20%26%20black-e5383b?style=flat-square&labelColor=0a0a0a)
 
 > **By decree: an [Omarchy](https://omarchy.org) setup that takes no suggestions.** Windows
-> tile or face the consequences. The flag is red and black. One desktop spans every screen,
+> tile or face the consequences. The flag is red and black. Every screen governs its own desktops,
 > the lock screen asks only for your password, the widgets report directly to the Leader, and
 > no Omarchy update may change a single dotfile without signed approval.
 
@@ -26,8 +26,8 @@
 >
 > 1. **Windows shall tile.** Floating is treason. Installer terminals, task monitors and
 >    games alike shall stand in line, side by side or one above the other (Super+arrows).
-> 2. **There is one desktop.** Screens that try to show different workspaces will be
->    re-educated, and a screen that leaves will have its windows returned to the motherland.
+> 2. **Every screen is a province.** It governs its own ten desktops, and no others. When a
+>    screen leaves, its windows return to the motherland. When it comes back, so do they.
 > 3. **The colours of the state are red and black.** All other colours are confiscated.
 >    Terminals are black, the bar is black, and transparency has been abolished.
 > 4. **The banner of the state is shown only to the idle.** Where citizens work, there is
@@ -41,8 +41,9 @@
 > 8. **The battery shall rest at 80 percent**, for the long-term health of the nation.
 >    A bolt marks the hours it spends at the national grid.
 > 9. **The state does not sleep.** Closing the lid changes nothing.
-> 10. **One face guards every gate.** Lock screen, login and disk unlock wear the same thin red
->     clock and red stars. You type; it opens.
+> 10. **Red stars guard every gate.** The lock screen states the hour in letters fit for a
+>     monument: solid hours, outlined minutes. Login and disk unlock keep the thin red clock
+>     of the old guard. At all three you type; it opens.
 > 11. **The border lists only recognised territories:** DictatorOS and any Windows that
 >     has sworn allegiance. History (snapshots) is not to be revisited from the boot menu.
 > 12. **The browser wears the uniform.** AI Mode, Gemini and Lens are exiled; the new tab
@@ -56,15 +57,29 @@
 >     It is the one recipe of his we kept, and the only one that suits a dictatorship.
 > 17. **Threads shall stand side by side.** Each T3 Code thread may take a window of its own;
 >     none shall wait behind another's tab.
-> 17. **The state has hired help.** Agents of Claude, Codex and OpenCode now serve the
+> 18. **The state has hired help.** Agents of Claude, Codex and OpenCode now serve the
 >     Leader, each confined to a desktop of its own. They may not touch the Leader's mouse,
 >     nor type into the Leader's windows. Their cursors are labelled, as informants' should be.
-> 18. **The secret police may not read secrets.** Every password is blacked out before an
+> 19. **The secret police may not read secrets.** Every password is blacked out before an
 >     agent sees it. The state trusts no one, least of all its own machines.
-> 19. **Even the help may petition.** An agent in need lights a pill beside the clock. If the
+> 20. **Even the help may petition.** An agent in need lights a pill beside the clock. If the
 >     Leader has hidden the bar, or retired to a fullscreen film (Stremio is now issued to
 >     every citizen), the petition is read out above everything. Paperwork waits for no one.
-> 20. **Decree 15 is amended.** Manifestos shall be short, except this one, which is growing.
+> 21. **Decree 15 is amended.** Manifestos shall be short, except this one, which is growing.
+> 22. **There is one search bar, and it answers.** Super+Space finds apps, changes settings
+>     and does sums. If it does not know, it questions Claude, and Claude talks. Google is
+>     consulted only on request.
+> 23. **Idleness shall be decorated.** The state still does not sleep (see decree 9). After
+>     two and a half minutes without orders, red rain falls on every screen and lights the
+>     crown. It locks nothing. It merely reminds you who is watching.
+> 24. **Links shall open where the Leader stands.** The browser comes to the Leader. The
+>     Leader is not transported to the browser.
+> 25. **Empty workspaces shall not be visited.** The thumb button of the state mouse tours
+>     only those territories where work is being done.
+> 26. **New arrivals shall be issued a uniform.** Every app that enters the country has its
+>     icon dyed red at the border. Blue was heard to object. Blue is no longer with us.
+> 27. **Decree 21 is amended.** The manifesto has stopped growing. This is the last decree,
+>     until the next one.
 >
 > Long live the tiles.
 >
@@ -74,10 +89,12 @@
 
 | Desktop: idle, so the stripes show | Lock screen |
 |---|---|
-| ![Desktop with Sleep/Recovery/Strain and CPU/GPU/RAM rings, a GitHub day grid and the red stripes wallpaper](docs/desktop.png) | ![Lock screen with a thin red clock](docs/lock-screen.png) |
+| ![Desktop with Sleep/Recovery/Strain and CPU/GPU/RAM rings, a GitHub day grid and the red stripes wallpaper](docs/desktop.png) | ![Lock screen with large solid red hours above outlined minutes, the date at the top right and red stars at the bottom right](docs/lock-screen.png) |
 | *Sleep, recovery and strain rings. CPU, GPU and RAM rings. A year of GitHub days. A black bar with the battery %.* | *Type your password. The screen unlocks when the password is complete.* |
 
-<p align="center"><img src="docs/login-screen.png" alt="Login screen: the same thin red clock and red stars" width="560"><br><em>Login screen: the same clock and stars as the lock screen</em></p>
+<p align="center"><img src="docs/login-screen.png" alt="Login screen: a thin red clock and red stars" width="560"><br><em>Login screen: the thin red clock. The disk-unlock screen looks the same.</em></p>
+
+<p align="center"><img src="docs/screensaver.png" alt="Red Rain screensaver: red symbols fall and light up the DictatorOS crown" width="720"><br><em>Red Rain, the screensaver: symbols fall and light up the turning crown</em></p>
 
 <p align="center"><img src="docs/fetch.png" alt="fetch: the DictatorOS crown with system info" width="560"><br><em><code>fetch</code>: the crown builds itself. Then the system information shows.</em></p>
 
@@ -115,8 +132,14 @@
   menu. Win+D shows the desktop, Win+E opens files and Win+L locks the screen.
   Ctrl+Shift+Esc opens the Task Manager. Win+Shift+S takes a screenshot. Win+Tab opens
   the Task View. Win+V shows the clipboard history. Win+Shift+C picks a colour from the screen.
-- **One desktop on all monitors**: Super+1…0 changes the desktop on all screens at the same
-  time. When you disconnect or connect a monitor, the windows stay on their desktops.
+- **Spotlight** (Super+Space): One search bar for apps, system settings, sums and unit
+  conversions. It can also ask Claude, show the weather or search Google. The answers show
+  in the bar, and you can reply to them.
+- **Each monitor has its own desktops**: Super+1…0 changes the desktop on the screen that you
+  use. When you disconnect a monitor, its windows go to a different screen. When you connect
+  it again, they go back.
+- **Links and the mouse stay with you**: A link opens on your current desktop. The thumb
+  button on the mouse goes to the next desktop that has windows.
 - **Tiling only**: No window floats above your work. Installer terminals, btop and Steam
   also tile. Super+Left/Right moves a single window to half of the screen. The window
   continues to tile. Super+Up/Down puts windows one above the other. For a single window,
@@ -128,9 +151,12 @@
 - **Chromium in the same colours**: A toolbar with red accents and tabs on the left side.
   The new tab page is black with a red wave. You search from the address bar. There is no
   bookmarks bar and no AI Mode, Gemini or Lens.
-- **A minimal lock screen**: A large thin red clock. Type your password. The screen unlocks
-  when the password is complete. You do not push Enter. The login screen and the disk-unlock
-  screen look the same.
+- **A minimal lock screen**: Large solid red hours above outlined minutes. Type your
+  password. The screen unlocks when the password is complete. You do not push Enter. The
+  login screen and the disk-unlock screen show a thin red clock.
+- **Red Rain screensaver**: After 2.5 minutes without input, red symbols fall on all screens
+  and light up the crown. It does not lock the screen.
+- **Red icons for all apps**: When you install an app, its icon becomes red automatically.
 - **Desktop widgets**: WHOOP rings for sleep, recovery and strain. Live rings for CPU, GPU
   and RAM. A year of GitHub days. When Spotify runs, the track that plays. The widgets are on
   the wallpaper, behind your windows.
@@ -152,9 +178,13 @@
 - Clone the repository to **`~/dotfiles`**. The scripts and the key bindings use that path.
 - Packages (from the official Arch repositories):
   `ttf-jetbrains-mono mission-center nwg-displays openvpn networkmanager-openvpn`
+- For the screensaver: `gtk4-layer-shell python-gobject python-opengl python-cairo`. For the
+  sums in Spotlight: `libqalculate`. `apps.sh` installs all of these.
 - **Quickshare** (`r-quick-share-bin`, AUR), for Quick Share file transfers with Android
   phones. `install.sh` shows it in the app menu as **Quickshare**.
 - Optional:
+  - [Claude Code](https://claude.com/claude-code), with a sign-in, for "Ask Claude" in
+    Spotlight.
   - [`gh`](https://cli.github.com), with a sign-in, for the GitHub graph widget.
   - A WHOOP account and a WHOOP developer app, for the WHOOP rings plugin
     ([OmaWhoop](https://github.com/RuffBudda/OmaWhoop). Refer to [Desktop widgets](#desktop-widgets)).
@@ -168,6 +198,7 @@ git clone https://github.com/RuffBudda/DictatorOS.git ~/dotfiles
 ~/dotfiles/install.sh                 # user config (safe to re-run)
 sudo ~/dotfiles/system/install.sh     # system tweaks (safe to re-run)
 sudo pacman -S --needed ttf-jetbrains-mono mission-center nwg-displays openvpn networkmanager-openvpn
+sudo pacman -S --needed gtk4-layer-shell python-gobject python-opengl python-cairo libqalculate
 yay -S --needed r-quick-share-bin
 omarchy theme set red
 ```
@@ -185,6 +216,9 @@ configuration again.
 It also changes `~/.config/chromium-flags.conf`. It sets vertical tabs and the
 `chromium/blank-newtab` new tab page, and it removes the yt-dlp extension. If Chromium is
 closed, it also sets vertical tabs in the Chromium profile.
+
+It sets HTML files to open in Chromium on your current desktop. It also starts a systemd user
+unit, `icons-red.path`. After each app installation, this unit runs `bin/icons-red`.
 
 It also sets up the folders and the skills for the AI agents:
 
@@ -207,7 +241,7 @@ It also sets up the folders and the skills for the AI agents:
    - The script puts Limine first in the firmware boot order.
    - To hide the menu, run `sudo BOOT_MENU=hidden BOOT_TIMEOUT=1 ~/dotfiles/system/install.sh`.
 2. and 3. Removed. Omarchy 4.6 draws the disk-unlock screen and the login screen itself.
-   `system/splash/install.sh` gives them the look of the lock screen (refer to
+   `system/splash/install.sh` gives them the thin red clock (refer to
    [Lock, login and boot](#lock-login-and-boot)).
 4. Chromium policies. They block YouTube notifications and install the Claude extension.
    They remove the bookmarks bar, the home button, the cast button and the new-tab cards. They
@@ -239,8 +273,9 @@ Then do these steps:
 
 **`apps.sh`** (asks for your sudo password):
 
-- **Adds** Claude Desktop, fwupd and Stremio (from the AUR). It does not add Obsidian. The
-  Obsidian features in this repository apply only if you install Obsidian yourself.
+- **Adds** Claude Desktop, fwupd, Blender, speedtest-cli and the packages for Spotlight and the
+  screensaver. From the AUR, it adds Stremio, WindTerm, chiaki-ng and ONLYOFFICE. It does not
+  add Obsidian. The Obsidian features in this repository apply only if you install Obsidian yourself.
 - **Adds fonts**: Office fonts with the same metrics. These are Carlito for Calibri, Caladea
   for Cambria, and Liberation and Croscore for Arial, Times New Roman and Courier New. About 35
   common font families from the Arch repositories. About 30 more Google Fonts (Poppins,
@@ -251,10 +286,10 @@ Then do these steps:
 - **Web apps**: Keeps WhatsApp and Zoom. Adds Outlook, Outlook Calendar and Teams. Removes
   Basecamp, X, Discord, HEY, the Google web apps and the Office web apps.
 - **Removes** the apps that this setup does not use: Pinta, Kdenlive, OBS, Xournal++,
-  cliamp, Aether, Moonlight, LocalSend, Gliff, Superwhisper (and its remaining files), owe,
-  Disktree, Evince, yt-dlp, flea, tobi-try, lazygit, ttfx, .NET, Ruby, the MariaDB and PostgreSQL
-  client libraries, the Chinese, Japanese and Korean input add-ons, asdcontrol,
-  qemu-user-static-binfmt, and `intel-ucode` (only on AMD computers).
+  cliamp, Aether, LocalSend, Gliff, Superwhisper (and its remaining files), owe, Disktree,
+  yt-dlp, flea, LibreOffice, Fantasi, Flowtunes, the Pi agent, tobi-try, lazygit, ttfx, Ruby,
+  the MariaDB and PostgreSQL client libraries, the Chinese, Japanese and Korean input add-ons,
+  asdcontrol, qemu-user-static-binfmt, and `intel-ucode` (only on AMD computers).
   - The fcitx5 core stays. Omarchy uses it for compose keys.
   - To keep one of these apps, remove it from `REMOVE_PKGS` at the top of the script.
 - **rmdesk**: Clones rmdesk to `~/Work/rmdesk` and builds its Python environment.
@@ -294,8 +329,11 @@ full list, run `omarchy menu keybindings --print`.
 | Keys | Action |
 |---|---|
 | **Alt+Tab** / Alt+Shift+Tab | Show a switcher with thumbnails of the windows on the current desktop (all screens). Hold Alt, push Tab, then release Alt to change the window. Esc cancels. |
-| **Super+1…0** | Change the desktop (all screens change at the same time) |
+| **Super+1…0** | Change the desktop on the screen that you use |
 | **Super+Shift+1…0** | Move the window to that desktop (on the same screen) |
+| **Super+Space** | Spotlight: one search bar for apps and system settings. It also does sums and unit conversions (Enter copies the answer). If nothing matches, it asks Claude and shows the answer in the bar, or searches Google. Type to reply to an answer, or push Ctrl+Enter to check it on the web. Weather questions show the current weather (Open-Meteo). Esc closes. |
+| **Super+Alt+Space** | The Omarchy menu (Omarchy has it on Super+Space) |
+| **Mouse thumb button** | Go to the next desktop that has windows (MX Master 3S) |
 | **Super+Tab** | Task View: show all desktops with thumbnails of their windows. Click a window or a desktop to go there. Arrows and Enter also work. 1…0 goes to that desktop. Esc closes. |
 | **Super+Shift+N** | Move the window to the first empty desktop |
 | **Super+D** | Show the desktop (hide all windows on all screens). Push again to show the windows. |
@@ -318,6 +356,31 @@ full list, run `omarchy menu keybindings --print`.
 
 ## Features in detail
 
+### Spotlight
+
+Push **Super+Space** and type (`omarchy/plugins/abu.spotlight`). The bar shows apps first, then
+settings from the Appearance, Setup, System and Update menus. For the full Omarchy menu, push
+Super+Alt+Space.
+
+- **Sums and units**: Type `12% of 340` or `5 km to miles`. Enter copies the answer. It does
+  not convert currencies.
+- **Ask Claude**: If no app or setting matches, this is the first row. Enter sends the
+  question. The answer shows word by word in the bar.
+  - Type and push Enter to reply. Spotlight remembers the last questions until you close it or
+    start a new search.
+  - With nothing typed, Enter copies the answer and Backspace goes back to the search.
+  - Ctrl+Enter makes Claude check the answer on the web. A question about something that
+    changes each day uses the web automatically. This is slower.
+  - Claude can only search the web. It cannot read your files or run commands. Its answers can
+    be wrong.
+- **Search Google**: Opens the search in the browser.
+- **Weather**: Type `weather` or `weather in Abu Dhabi`. The data comes from
+  [Open-Meteo](https://open-meteo.com). To change the default city, set `homeCity` in
+  `Spotlight.qml`.
+- **Privacy**: Spotlight sends nothing while you type. When you push Enter, the question goes
+  to Claude, the search to Google, or the city to Open-Meteo. Each question to Claude uses a
+  part of the allowance of your Claude plan.
+
 ### Windows and desktops
 
 - **Each screen has its own workspaces** (Omarchy's `monitor-workspaces.lua`). SUPER+1..0
@@ -326,7 +389,9 @@ full list, run `omarchy menu keybindings --print`.
 - **A second screen duplicates by default** (`hypr/monitors.lua`). SUPER+P picks Extend,
   Second screen only or PC screen only; the choice lasts until that screen is unplugged.
 - **Tiling only** (`hypr/tiling.lua`). The windows that Omarchy floats by default tile.
-  File pickers and save dialogs continue to float.
+  File pickers and save dialogs continue to float. This includes the dialogs that Folio draws.
+- **The mouse thumb button** (below the thumb rest on an MX Master 3S) goes to the next
+  workspace that has windows on that screen. After the last one, it goes to the first.
 - **No workspace layout modes**. Omarchy can change a workspace to a scrolling or a floating
   layout. This function is off. A click on the current workspace in the bar does nothing
   (`abu.workspaces`), and Super+Alt+L has no function (`hypr/bindings.lua`). Super+L locks
@@ -343,15 +408,18 @@ full list, run `omarchy menu keybindings --print`.
   - Some windows open where you are, as usual: windows from the app launcher and from key
     bindings, a new window of an app that runs already (terminal, Chromium), and unclear
     cases.
-  - A link that opens in a Chromium that runs already is only a tab in its current window.
-    The script does not move it.
+- **Links open on your current workspace** (`omarchy-overrides/bin/omarchy-launch-browser`).
+  If a Chromium window is on the workspace, the link opens there as a new tab. If not, it opens
+  in a new Chromium window. You do not move to a different workspace. A link that you click
+  in Chromium or in one of its web apps (Outlook, WhatsApp) does not use this script.
 - **Desktop indicator**: When you change the desktop, a small red tile with the number shows
   at the top right for 1.5 s. It shows only when the bar is hidden.
 
 ### Lock, login and boot
 
-- **Lock screen** (`omarchy/plugins/abu.lock`): Plain black (no wallpaper), a thin red clock,
-  and red ✱ stars when you type. There is no box.
+- **Lock screen** (`omarchy/plugins/abu.lock`): Plain black (no wallpaper). On the left, large
+  solid red hours above outlined minutes. The day and date are at the top right. Red ✱ stars
+  show at the bottom right when you type. There is no box.
   - After one correct unlock, the lock screen keeps the **length** of your password. It never
     keeps the password. The file mode is 600.
   - When you type that number of characters, the screen unlocks.
@@ -359,7 +427,10 @@ full list, run `omarchy menu keybindings --print`.
     occurs after you change your password.
   - The password field shows only on the main screen.
 - **On AC power, the screen stays on when it is locked.** On battery, it goes off after 5 s.
-- **Idle**: There is no screensaver, no automatic lock and no automatic sleep.
+- **Screensaver** (`bin/red-rain`): After 2.5 minutes without input, red symbols fall on every
+  screen and light up the turning crown. A key, a click or a mouse movement closes it. It does
+  not lock the screen.
+- **Idle**: There is no automatic lock and no automatic sleep.
 - **Login screen** (after you log out) and **disk unlock at boot**: Omarchy 4.6 draws
   the two screens from one file. `system/splash/` replaces that file.
   - The screens show the thin red clock. A red star shows for each character that you type.
@@ -391,15 +462,16 @@ full list, run `omarchy menu keybindings --print`.
 
 - The bar shows by default. **Super+B** hides it. It is opaque black with red icons. When it
   shows, it pushes the windows down. It is Omarchy's bar (`omarchy.bar`) with the
-  DictatorOS widget layout. A double-click on the bar changes its background (clear,
-  glassy, opaque). `abu.bar` is a copy of the Omarchy 4.5 bar. It does not load on 4.6 and
-  is not in use.
+  DictatorOS widget layout. A double-click on the bar does nothing
+  (`omarchy-overrides/bin/omarchy-bar`).
+- **Clock** (`abu.clock`): A copy of Omarchy's clock. The date at the top of the calendar has a
+  regular weight and no icon.
 - **Tray** (`abu.tray`): A copy of Omarchy's tray that shows every app icon in red.
 - **Workspaces** (`abu.workspaces`): A copy of Omarchy's workspace numbers. A click on a
   different workspace goes to it. A click on the current workspace does not change its layout.
+  It also moves the first and last bar icons in line with the window edges (5px).
 - **Display panel** (`omarchy.monitor`) and **power panel** (`omarchy.power`): Omarchy's
-  panels. `abu.monitor` and `abu.power` are the older DictatorOS panels. They are not in
-  use on 4.6.
+  panels.
 - **No dock**: `omarchy dock visibility off`.
 - **Notifications** have a ✕ close button.
 - **VPN panel** (`abu.openvpn`): OpenVPN profiles.
@@ -407,6 +479,11 @@ full list, run `omarchy menu keybindings --print`.
     app does. It downloads your profile from OpenVPN Access Server.
   - You can also type the details manually (`bin/vpn-signin`, `bin/vpn-new`).
 - **Sticky notes** (`abu.stickynotes`, Super+M): A bento board of notes in a bar panel.
+- **Silent alarm** (`abu.alarm`): Click the alarm icon near the clock to add an alarm with a
+  note. When the time comes, all screens become red until you dismiss or snooze it (5 minutes).
+  There is no sound. An alarm does not repeat.
+- **Optimizer** (`abu.optimizer`): Shows the memory use and the processes. You can free the
+  file caches and stop processes. System processes are protected.
 - **Print jobs** (`abu.printjobs`):
   - When CUPS has jobs in its queue, a printer icon shows in the bar. The widget examines
     the queue every 2 s. The icon goes away when the jobs are complete.
@@ -782,6 +859,9 @@ At each theme change, the wallpaper becomes solid black. The bar is opaque black
 The colour codes come from `omarchy/themes/red/colors.toml`. The bar, the borders, the
 terminal, the menus and the lock screen all use this file.
 
+When you install an app, `icons-red.path` (a systemd user unit from `install.sh`) runs
+`bin/icons-red`. It makes a red icon for the app if the icon set does not have one.
+
 | | Group | Name | Hex |
 |---|---|---|---|
 | ![#e5383b](https://img.shields.io/badge/%20-%20%20%20%20%20%20-e5383b?style=flat-square) | Accents | `accent` | `#e5383b` |
@@ -882,6 +962,8 @@ Common changes:
 - To show a name above the lock screen password, run `bin/block-text YOUR NAME > omarchy/plugins/abu.lock/name-art.txt`.
 - To show the boot menu for a longer time, run `sudo BOOT_TIMEOUT=3 ~/dotfiles/system/install.sh`.
   To never show it, use `0`.
+- To change when the screensaver starts, set `idle.screensaver` (in seconds) in
+  `omarchy/shell.json`. `0` turns it off. To see it now, run `omarchy-launch-screensaver force`.
 - To lock the screen automatically again, set `idle.lock` (in seconds) in `omarchy/shell.json`.
 
 ## Undoing / uninstalling
@@ -921,11 +1003,14 @@ fastfetch/           fastfetch config and the DictatorOS crown logo
 hypr/                Hyprland config: bindings, desktops, tiling, monitors, displays, input, look and feel
 icons/               app icons
 omarchy/
-  branding/          blank screensaver and fastfetch logo
+  branding/          blank text for Omarchy's own screensaver and fastfetch logo
+  extensions/        changes to the Omarchy menu
   hooks/             theme-set (black wallpaper) and post-update (dotfiles check) hooks
-  plugins/abu.*      custom shell plugins (bar, lock, alt-tab, monitor, widgets, VPN, notes, print jobs, agent desktops…)
+  icons/             red app icons that `bin/icons-red` makes
+  plugins/abu.*      custom shell plugins (Spotlight, lock, alt-tab, clock, workspaces, tray, widgets, VPN, notes, print jobs, agent desktops…)
   shell.json         bar layout and shell settings
   themes/red/        the Red theme
+omarchy-overrides/   replacements for Omarchy commands (links, screensaver, bar); first on PATH
 packages/            patched gnome-network-displays build
 preview/             design mock-ups
 system/              root-level tweaks (install.sh, Limine helpers, bluetooth-rtl8852bd/)

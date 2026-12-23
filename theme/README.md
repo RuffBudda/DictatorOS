@@ -37,7 +37,7 @@ omarchy theme install https://github.com/RuffBudda/omarchy-dictatoros-theme
 | `keyboard.rgb` | A red keyboard backlight on the keyboards that support it |
 | `backgrounds/` | Red stripes, and plain black |
 
-The other parts (tiling only, one desktop on all monitors, the minimal lock screen and the
+The other parts (tiling only, separate desktops on each monitor, the minimal lock screen and the
 widgets) are in the full [DictatorOS](https://github.com/RuffBudda/DictatorOS) setup.
 
 ## License
