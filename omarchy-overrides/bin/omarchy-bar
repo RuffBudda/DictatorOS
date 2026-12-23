@@ -1,0 +1,7 @@
+#!/bin/bash
+# Double-clicking the bar runs `omarchy-bar background cycle` (clear, glassy,
+# opaque). Omarchy has no setting to turn that off, so ignore that one command
+# and keep the bar black. Everything else goes to Omarchy's own omarchy-bar;
+# `omarchy-bar background opaque|glassy|none` still works.
+[[ $# -eq 2 && $1 == background && $2 == cycle ]] && exit 0
+exec /usr/share/omarchy/bin/omarchy-bar "$@"
