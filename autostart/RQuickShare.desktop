@@ -1,8 +1,8 @@
 [Desktop Entry]
 Type=Application
 Version=1.0
-Name=Quickshare
-Comment=Quickshare startup script
-Exec=/usr/bin/rquickshare
+Name=RQuickShare
+Comment=RQuickSharestartup script
+Exec=/usr/bin/rquickshare 
 StartupNotify=false
 Terminal=false
