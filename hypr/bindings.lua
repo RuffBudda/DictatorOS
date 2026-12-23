@@ -366,3 +366,5 @@ hl.unbind("SUPER + ALT + L")
 
 -- ── Calculator (Fn+F12 on keyboards where it emits XF86Calculator) ──────
 o.bind("XF86Calculator", "Calculator", "omacalc")
+
+hl.bind("CTRL + SHIFT + 2", hl.dsp.global("com.t3tools.T3Code:capture-window"))
