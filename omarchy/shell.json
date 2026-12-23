@@ -9,18 +9,6 @@
           "formatAlt": "d MMMM 'W'ww yyyy",
           "id": "omarchy.clock",
           "verticalFormat": "HH\n—\nmm"
-        },
-        {
-          "id": "abu.alarm"
-        },
-        {
-          "id": "abu.agent-desk"
-        },
-        {
-          "id": "omarchy.keyboard-layout"
-        },
-        {
-          "id": "omarchy.system-update"
         }
       ],
       "centerBegin": [
@@ -34,21 +22,34 @@
           "id": "abu.git-unmerged"
         }
       ],
-      "centerEnd": [],
-      "left": [
+      "centerEnd": [
         {
-          "id": "abu.workspaces"
+          "id": "abu.alarm"
+        },
+        {
+          "id": "abu.optimizer"
         },
         {
           "id": "abu.stickynotes"
         },
         {
-          "id": "abu.optimizer"
+          "id": "abu.agent-desk"
+        },
+        {
+          "id": "omarchy.keyboard-layout"
+        },
+        {
+          "id": "omarchy.system-update"
+        }
+      ],
+      "left": [
+        {
+          "id": "abu.workspaces"
         }
       ],
       "right": [
         {
-          "id": "omarchy.tray"
+          "id": "abu.tray"
         },
         {
           "id": "abu.openvpn"

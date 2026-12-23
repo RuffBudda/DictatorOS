@@ -34,7 +34,9 @@ Panel {
   readonly property var needy: agents.filter(a => a.attention)
   readonly property bool needsYou: needy.length > 0
 
-  visible: agents.length > 0 || halted || opened
+  // Hidden while agents are hard-stopped: the stop stays on. To resume, run
+  // `desktop-mcp-ctl resume` or open the panel over IPC.
+  visible: agents.length > 0 || opened
   implicitWidth: barButton.implicitWidth
   implicitHeight: barButton.implicitHeight
 

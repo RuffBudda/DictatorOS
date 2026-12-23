@@ -190,7 +190,8 @@ Item {
       anchors.bottom: inputField.top
       anchors.bottomMargin: Math.round(root.fieldHeight * 0.35)
       color: Commons.Color.accent
-      font.family: "JetBrains Mono"   // ttf-jetbrains-mono: has the thin weights
+      font.family: "Outfit"
+      font.features: ({ "tnum": 1 })   // equal-width digits, so the clock stays put
       font.pixelSize: Math.round(root.width * 0.12)
       font.weight: Font.ExtraLight
       font.letterSpacing: -Math.round(root.width * 0.002)

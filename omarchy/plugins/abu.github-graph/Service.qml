@@ -29,10 +29,11 @@ Item {
   property int total: 0
   property string login: ""
   property int maxCount: 1
-  // Spacing matches Hyprland's window gaps: 12 px to the screen edge
-  // (gaps_out 10 + 2 px border) and 14 px between windows.
-  readonly property int edgeGap: 12
-  readonly property int boxGap: 14
+  // Spacing matches Hyprland's window gaps (hypr/looknfeel.lua): 7 px to
+  // the screen edge (gaps_out 5 + 2 px border) and 9 px between windows. The
+  // WHOOP rings get the same edge from offsets in ~/.config/whoop/widget.json.
+  readonly property int edgeGap: 7
+  readonly property int boxGap: 9
   readonly property int pad: 12
   // Height of one ring box (WHOOP, or CPU/GPU/RAM).
   readonly property int ringBoxHeight: 145
@@ -99,7 +100,7 @@ Item {
     triggeredOnStart: true
     onTriggered: if (!sysProc.running) sysProc.running = true
   }
-  readonly property int ringGap: 2 * boxGap   // gap between rings (same as the WHOOP plugin)
+  readonly property int ringGap: 28   // gap between rings (same as the WHOOP plugin)
 
   function has(v) { return v !== null && v !== undefined }
   // Same test the WHOOP plugin uses to show itself.
@@ -211,7 +212,7 @@ Item {
   }
 
   // Two desktop widgets, each in its own corner with the same gaps as
-  // windows (gaps_out 10 + border 2) and below the bar when it's shown.
+  // windows (gaps_out 5 + border 2) and below the bar when it's shown.
 
   // GitHub graph: top-right corner.
   PanelWindow {

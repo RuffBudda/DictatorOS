@@ -53,7 +53,17 @@
 -- screen, notifications) mirrors this value, so it rounds those too.
 hl.config({
   decoration = {
-    rounding = 8,
+    rounding = 6,
+  },
+})
+
+-- 5px around windows and between them, the same as the notification's distance
+-- from the screen edge (windowGap in abu.notifications). gaps_in counts once
+-- per window, so 2 + 3 makes 5 between two of them.
+hl.config({
+  general = {
+    gaps_in = { top = 2, right = 2, bottom = 3, left = 3 },
+    gaps_out = 5,
   },
 })
 

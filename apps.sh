@@ -46,6 +46,7 @@ FONT_PKGS=(
   inter-font ttf-ibm-plex adobe-source-sans-fonts adobe-source-serif-fonts
   adobe-source-code-pro-fonts ttf-sourcecodepro-nerd noto-fonts-extra
   ttf-anonymous-pro ttf-inconsolata ttf-cascadia-code ttf-jetbrains-mono ttf-hack
+  otf-geist-mono-nerd
   gnu-free-fonts tex-gyre-fonts ttf-bitstream-vera ttf-cormorant otf-libertinus
   ttf-linux-libertine
 )

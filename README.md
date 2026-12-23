@@ -245,6 +245,9 @@ Then do these steps:
   for Cambria, and Liberation and Croscore for Arial, Times New Roman and Courier New. About 35
   common font families from the Arch repositories. About 30 more Google Fonts (Poppins,
   Raleway, Playfair Display, Merriweather, Lora, DM Sans…) into `~/.local/share/fonts/google`.
+- **Desktop fonts**: Outfit in the bar, menus, notifications and lock screen, and Geist Mono in
+  terminals. `fontconfig/60-dictatoros-fonts.conf` sets this. Do not use `omarchy font set`: it
+  sets one font for both, and it overwrites `~/.config/fontconfig/fonts.conf`.
 - **Web apps**: Keeps WhatsApp and Zoom. Adds Outlook, Outlook Calendar and Teams. Removes
   Basecamp, X, Discord, HEY, the Google web apps and the Office web apps.
 - **Removes** the apps that this setup does not use: Pinta, Kdenlive, OBS, Xournal++,
@@ -391,6 +394,7 @@ full list, run `omarchy menu keybindings --print`.
   DictatorOS widget layout. A double-click on the bar changes its background (clear,
   glassy, opaque). `abu.bar` is a copy of the Omarchy 4.5 bar. It does not load on 4.6 and
   is not in use.
+- **Tray** (`abu.tray`): A copy of Omarchy's tray that shows every app icon in red.
 - **Workspaces** (`abu.workspaces`): A copy of Omarchy's workspace numbers. A click on a
   different workspace goes to it. A click on the current workspace does not change its layout.
 - **Display panel** (`omarchy.monitor`) and **power panel** (`omarchy.power`): Omarchy's
@@ -523,6 +527,8 @@ registers it with Claude Code, Codex and OpenCode. The tools show only in new ag
 - **Alerts.** When an agent needs you, the `abu.agent-desk` pill near the clock shows
   `󰂞 Claude needs you`. If the bar is hidden (Super+B), or a fullscreen video plays, a banner shows
   above all windows.
+- **Hard stop.** Super+Ctrl+Escape stops all agent desktop control. The pill then goes away, and
+  the stop stays on. To let agents in again, run `desktop-mcp/bin/desktop-mcp-ctl resume`.
 
 To answer an alert:
 

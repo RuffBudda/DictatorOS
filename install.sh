@@ -34,6 +34,13 @@ link icons/rmdesk.svg                           ~/.local/share/icons/hicolor/sca
 link icons/hicolor/256x256/apps/nodeterm.png    ~/.local/share/icons/hicolor/256x256/apps/nodeterm.png
 link icons/hicolor/256x256/apps/opencode.png    ~/.local/share/icons/hicolor/256x256/apps/opencode.png
 link hypr/xdph.conf                            ~/.config/hypr/xdph.conf
+# Outfit for the bar, menus and notifications; Geist Mono for terminals (both installed by apps.sh).
+link fontconfig/60-dictatoros-fonts.conf       ~/.config/fontconfig/conf.d/60-dictatoros-fonts.conf
+if [[ $(fc-list "GeistMono Nerd Font") ]]; then
+  for f in ~/.config/{alacritty/alacritty.toml,ghostty/config,foot/foot.ini}; do
+    if [[ -f $f ]]; then sed --follow-symlinks -i 's/JetBrainsMono Nerd Font/GeistMono Nerd Font/' "$f"; fi
+  done
+fi
 link omarchy/shell.json                        ~/.config/omarchy/shell.json
 link omarchy/extensions/omarchy-menu.jsonc      ~/.config/omarchy/extensions/omarchy-menu.jsonc
 link omarchy/branding/about.txt                ~/.config/omarchy/branding/about.txt
@@ -45,6 +52,7 @@ link omarchy/plugins/abu.alttab              ~/.config/omarchy/plugins/abu.altta
 link omarchy/plugins/abu.taskview            ~/.config/omarchy/plugins/abu.taskview
 link omarchy/plugins/abu.desktop-osd         ~/.config/omarchy/plugins/abu.desktop-osd
 link omarchy/plugins/abu.workspaces          ~/.config/omarchy/plugins/abu.workspaces
+link omarchy/plugins/abu.tray                ~/.config/omarchy/plugins/abu.tray
 link omarchy/plugins/abu.lock                ~/.config/omarchy/plugins/abu.lock
 link omarchy/plugins/abu.bar                 ~/.config/omarchy/plugins/abu.bar
 link omarchy/plugins/abu.monitor             ~/.config/omarchy/plugins/abu.monitor
@@ -309,6 +317,10 @@ if command -v omarchy >/dev/null; then
       && echo "WHOOP rings plugin installed" || echo "WHOOP rings plugin: install failed (offline?)"
   elif ! omarchy plugin list 2>/dev/null | grep -q '^ruffbudda.whoop .*enabled'; then
     omarchy plugin enable ruffbudda.whoop >/dev/null && echo "WHOOP rings plugin enabled"
+  fi
+  # Same distance from the edge as the windows (gaps_out in hypr/looknfeel.lua).
+  if [[ ! -f ~/.config/whoop/widget.json ]]; then
+    mkdir -p ~/.config/whoop && printf '{ "offsetX": -5, "offsetY": -5 }\n' > ~/.config/whoop/widget.json
   fi
   [[ -f ~/.config/whoop/tokens.json ]] || echo "WHOOP: not signed in yet; run ~/.config/omarchy/plugins/ruffbudda.whoop/scripts/whoop-auth"
 fi
