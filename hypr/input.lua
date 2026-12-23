@@ -56,6 +56,11 @@
 -- hl.gesture({ fingers = 3, direction = "left", action = function() hl.dispatch(hl.dsp.focus({ direction = "l" })) end })
 -- hl.gesture({ fingers = 3, direction = "right", action = function() hl.dispatch(hl.dsp.focus({ direction = "r" })) end })
 
+-- No three-finger swipe up (AI console) or down (Omarchy menu). Left/right still
+-- change workspace. The keys still work: SUPER+~ and SUPER+SPACE.
+hl.gesture({ fingers = 3, direction = "up", action = "unset" })
+hl.gesture({ fingers = 3, direction = "down", action = "unset" })
+
 -- Trackpad: natural scrolling (content follows your fingers, like Windows/Mac).
 -- Set to false to flip it back.
 hl.config({
