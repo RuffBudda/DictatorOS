@@ -1,5 +1,5 @@
 // DictatorOS fastfetch config (based on Omarchy's /etc/fastfetch/config.jsonc).
-// Red keys, DictatorOS name, parody logo in ~/dotfiles/fastfetch/logo.txt.
+// Red keys, DictatorOS name, small crown in ~/dotfiles/fastfetch/logo.txt.
 {
   "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
   "logo": {

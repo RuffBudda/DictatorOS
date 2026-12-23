@@ -3,7 +3,9 @@
 # DictatorOS crown in place of the OMARCHY banner. This file is ahead of
 # /usr/bin on PATH (hypr/shellfix.lua).
 clear
-echo -e "\033[31m"
-cat "$HOME/dotfiles/fastfetch/logo.txt"
-echo -e "\033[0m"
+"$HOME/dotfiles/bin/crown" --still --color --rows 16 2>/dev/null || {
+  echo -e "\033[31m"
+  cat "$HOME/dotfiles/fastfetch/logo.txt"
+  echo -e "\033[0m"
+}
 echo

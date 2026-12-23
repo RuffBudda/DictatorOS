@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/logo.png" alt="DictatorOS logo: a crown made of tiles" width="300"></p>
+<p align="center"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/logo.png"><img src="docs/logo.gif" alt="DictatorOS logo: a red crown drawn in terminal symbols, turning" width="340"></picture></p>
 
 <h1 align="center">DictatorOS</h1>
 
@@ -629,7 +629,7 @@ widgets are below it.
 `fastfetch/config.jsonc` and `fastfetch/logo.txt` show the system information as
 **DictatorOS (Omarchy x.y)** in red, with the DictatorOS crown. In a terminal this is the 3D
 crown from `bin/crown`. If the window is less than 80 columns wide, or the output is not a
-terminal, it is the small crown made of tiles above the name (`logo.txt`).
+terminal, it is a small still crown (`logo.txt`).
 
 - `fetch` and `neofetch` (`bin/fetch`, linked into `~/.local/bin`) both run it. The neofetch
   project has stopped.
@@ -910,7 +910,7 @@ bin/                 scripts used by bindings, widgets and hooks
 obsidian/vault-ask/  "Ask the Vault" Obsidian plugin (local AI over your notes)
 desktop-mcp/         MCP server: agent desktops, agent cursors, credential protection
 chromium/            red-wave new tab page and the Outlook recolour (Chromium extensions)
-docs/                README images
+docs/                README images (`make-crown-images` draws every crown picture)
 fastfetch/           fastfetch config and the DictatorOS crown logo
 hypr/                Hyprland config: bindings, desktops, tiling, monitors, displays, input, look and feel
 icons/               app icons

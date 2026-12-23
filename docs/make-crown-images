@@ -1,0 +1,110 @@
+#!/usr/bin/python3
+"""Draw every DictatorOS crown picture from bin/crown, so they all match.
+
+  docs/make-crown-images                    all of them
+  docs/make-crown-images FILE.png SIZE ROWS also one more, SIZE px square
+
+Writes docs/logo.gif, docs/logo.png, docs/icon.svg, docs/social-preview.png,
+system/splash/shutdown.png and fastfetch/logo.txt. Needs rsvg-convert, ffmpeg
+and the JetBrains Mono font. After a new shutdown.png, run
+`sudo system/splash/install.sh login` to put it in place.
+"""
+import math, os, subprocess, sys, tempfile
+from importlib.machinery import SourceFileLoader
+from importlib.util import module_from_spec, spec_from_loader
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+ROOT = Path(__file__).resolve().parent.parent
+_l = SourceFileLoader("crown", str(ROOT / "bin/crown"))
+crown = module_from_spec(spec_from_loader("crown", _l))
+_l.exec_module(crown)
+
+
+def rgb(level):
+    return "#%02x%02x%02x" % crown.colour(level)
+
+
+def text_svg(grid, width, height, size):
+    """The crown as symbols, `size` px square, centred on black."""
+    line = size / len(grid)
+    # Centre what is drawn; the frame has more room above than below.
+    used = [r for r, cells in enumerate(grid) if any(cells)]
+    left = (width - size) / 2
+    top = (height - (used[0] + used[-1] + 1) * line) / 2
+    out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}">'
+           f'<rect width="100%" height="100%"/><g font-family="JetBrains Mono" '
+           f'font-weight="500" font-size="{line / 1.2:.3f}" text-anchor="middle">']
+    for r, cells in enumerate(grid):
+        for c, cell in enumerate(cells):
+            if cell:
+                out.append(f'<text x="{left + (c + .5) * line / 2:.2f}" y="{top + (r + .78) * line:.2f}" '
+                           f'fill="{rgb(cell[1] / (crown.LEVELS - 1))}">{cell[0]}</text>')
+    return "".join(out) + "</g></svg>"
+
+
+def png(svg, path):
+    subprocess.run(["rsvg-convert", "-o", str(path)], input=svg.encode(), check=True)
+
+
+def gif(path, rows, size, frames=28):
+    # A fifth of a turn looks the same as the start, so the loop has no seam.
+    model = crown.Crown(rows)
+    with tempfile.TemporaryDirectory() as d:
+        for i in range(frames):
+            png(text_svg(model.frame(i / frames * crown.STEP), size, size, size * .96), f"{d}/{i:03}.png")
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", "20", "-i", f"{d}/%03d.png", "-vf",
+                        "split[a][b];[a]palettegen=max_colors=48:reserve_transparent=0[p];[b][p]paletteuse=dither=none:diff_mode=rectangle",
+                        "-loop", "0", str(path)], check=True)
+
+
+def icon():
+    """The same model as flat shapes: symbols are too small for an icon."""
+    c, far, near, band = crown, [], [], []
+
+    def at(th, y):
+        rad = 1 + c.FLARE * y
+        x, z = rad * math.sin(th), rad * math.cos(th)
+        return 32 + x * 23, 34.5 - (y * c.CT - z * c.ST) * 23
+
+    def shape(pts, level):
+        p = " ".join(f"{x:.2f},{y:.2f}" for x, y in pts)
+        return f'<polygon points="{p}" fill="{rgb(level)}" stroke="{rgb(level)}" stroke-width=".25" stroke-linejoin="round"/>'
+
+    def ball(i, level):
+        x, y = at(i * c.STEP, c.VALLEY + c.RISE + .03)
+        return f'<circle cx="{x:.2f}" cy="{y:.2f}" r="3.3" fill="{rgb(level)}"/>'
+
+    top = lambda w: c.VALLEY + c.RISE * (1 - 2 * abs(w))
+    parts, balls = 12, []
+    for i in range(c.PEAKS):
+        for k in range(parts):
+            a, b = k / parts - .5, (k + 1) / parts - .5
+            ta, tb, mid = (i + a) * c.STEP, (i + b) * c.STEP, (i + (a + b) / 2) * c.STEP
+            front = math.cos(mid) > .05
+            wall = shape([at(ta, c.BASE), at(tb, c.BASE), at(tb, top(b)), at(ta, top(a))],
+                         c.Crown.lit(mid, -.2, 0, True) if front else .14)
+            if front:
+                near.append(wall)
+                band.append(shape([at(ta, c.BASE), at(tb, c.BASE), at(tb, c.BAND), at(ta, c.BAND)], .30))
+            else:
+                far.append(wall)
+        front = math.cos(i * c.STEP) > 0
+        (balls if front else far).append(ball(i, .92 if front else .5))
+        if front:
+            t, m = i * c.STEP, (c.BASE + c.BAND) / 2
+            balls.append(shape([at(t, m + .15), at(t + .15, m), at(t, m - .15), at(t - .15, m)], .97))
+    return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64"/>'
+            + "".join(far + near + band + balls) + "</svg>\n")
+
+
+still = lambda rows: crown.Crown(rows).frame(0)
+gif(ROOT / "docs/logo.gif", 22, 640)
+png(text_svg(still(22), 640, 640, 614), ROOT / "docs/logo.png")
+png(text_svg(still(26), 1280, 640, 600), ROOT / "docs/social-preview.png")
+png(text_svg(still(18), 360, 360, 360), ROOT / "system/splash/shutdown.png")
+(ROOT / "docs/icon.svg").write_text(icon())
+lines = [l for l in crown.paint(still(11), 0, True) if l.strip()]
+(ROOT / "fastfetch/logo.txt").write_text("\n".join(lines) + "\n")
+if len(sys.argv) == 4:
+    png(text_svg(still(int(sys.argv[3])), int(sys.argv[2]), int(sys.argv[2]), int(sys.argv[2])), sys.argv[1])
