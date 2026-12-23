@@ -54,6 +54,7 @@ link omarchy/plugins/abu.spotlight           ~/.config/omarchy/plugins/abu.spotl
 link omarchy/plugins/abu.desktop-osd         ~/.config/omarchy/plugins/abu.desktop-osd
 link omarchy/plugins/abu.workspaces          ~/.config/omarchy/plugins/abu.workspaces
 link omarchy/plugins/abu.tray                ~/.config/omarchy/plugins/abu.tray
+link omarchy/plugins/abu.clock               ~/.config/omarchy/plugins/abu.clock
 link omarchy/plugins/abu.lock                ~/.config/omarchy/plugins/abu.lock
 link omarchy/plugins/abu.github-graph        ~/.config/omarchy/plugins/abu.github-graph
 link omarchy/plugins/abu.openvpn             ~/.config/omarchy/plugins/abu.openvpn
@@ -215,6 +216,34 @@ OnUnitActiveSec=10min
 WantedBy=timers.target
 UNIT
 systemctl --user daemon-reload 2>/dev/null && systemctl --user enable --now agent-idle-stop.timer >/dev/null 2>&1 || true
+
+# ── HTML files open like links: in Chromium on the current workspace ──
+# (omarchy-overrides/bin/omarchy-launch-browser)
+xdg-mime default omarchy-browser.desktop text/html || true
+
+# ── Red icons for new apps: run bin/icons-red after each app install ──
+# Waits for pacman to finish, so the new app's icon is on disk.
+cat >"$UNITS/icons-red.service" <<UNIT
+[Unit]
+Description=Make red icons for newly installed apps
+
+[Service]
+Type=oneshot
+ExecStartPre=-/usr/bin/timeout 600 /bin/bash -c 'sleep 3; while [ -e /var/lib/pacman/db.lck ]; do sleep 1; done'
+ExecStart=$DOT/bin/icons-red
+UNIT
+cat >"$UNITS/icons-red.path" <<'UNIT'
+[Unit]
+Description=Watch for newly installed apps
+
+[Path]
+PathChanged=/usr/share/applications
+PathChanged=%h/.local/share/applications
+
+[Install]
+WantedBy=default.target
+UNIT
+systemctl --user daemon-reload 2>/dev/null && systemctl --user enable --now icons-red.path >/dev/null 2>&1 || true
 
 # ── Telegram reply listener: routes Telegram replies back to T3 threads ──
 listener_unit=$(cat <<UNIT

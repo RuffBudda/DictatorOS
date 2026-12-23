@@ -185,6 +185,37 @@ BarWidget {
     root.bar.run(command)
   }
 
+  // Omarchy's bar keeps a fixed 8px before its first and after its last widget,
+  // and each widget pads its icon on top of that. Narrow both sides, so that the
+  // icons start and end where the windows do: 5px in (gaps_out, hypr/looknfeel.lua).
+  // The bar has no setting for this, so find its two sections from here. If an
+  // Omarchy update renames them, the bar keeps its own margins.
+  readonly property int windowGap: 5
+  function alignBarEdges() {
+    if (root.vertical) return true
+    // A section and the slots in it both have a region; only a section has keys.
+    function isSection(item, region) { return item.region === region && item.keys !== undefined }
+    var section = root.parent
+    while (section && !isSection(section, "left")) section = section.parent
+    if (!section || !section.parent) return false
+    section.anchors.leftMargin = root.windowGap - Style.space(6)
+    var siblings = section.parent.children
+    for (var i = 0; i < siblings.length; i++) {
+      if (isSection(siblings[i], "right"))
+        siblings[i].anchors.rightMargin = root.windowGap - Math.round((Style.bar.iconSlot - Style.bar.iconSize) / 2)
+    }
+    return true
+  }
+
+  // The bar hands the widget to its section a moment after it is made.
+  Timer {
+    property int tries: 0
+    interval: 50
+    repeat: true
+    running: true
+    onTriggered: if (root.alignBarEdges() || ++tries > 40) running = false
+  }
+
   Component.onCompleted: refresh()
   onMonitorChanged: root.showActiveMode()
 

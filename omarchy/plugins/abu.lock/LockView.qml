@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Shapes
 import Quickshell
 import Quickshell.Io
 import QtQuick.Effects
@@ -19,10 +20,21 @@ Item {
   // false on secondary screens: name + password box hidden there, but the
   // field still takes keystrokes (shared with the primary screen's box).
   property bool showInput: true
-  // Lock style (dotfiles): big red clock with red stars under it, no box.
-  // Set to false for the boxed password field.
+  // Lock style (dotfiles), "Stacked": huge solid hours over outlined minutes on
+  // the left, the date top right, red stars bottom right, no box.
+  // Set to false for the boxed password field in the centre.
   readonly property bool clockStyle: true
-  property string clockText: Qt.formatTime(new Date(), "HH:mm")
+  property date now: new Date()
+  // All clock-style sizes are fractions of this, so the layout also fits
+  // screens wider than 16:10.
+  readonly property real unit: Math.min(width, height * 1.6)
+  readonly property real sideMargin: unit * 0.05
+  readonly property font clockFont: Qt.font({
+    family: "Outfit",
+    pixelSize: Math.max(1, Math.round(unit * 0.36)),
+    weight: Font.DemiBold,
+    letterSpacing: -unit * 0.016
+  })
   property bool loadBackground: true
   // dotfiles: no wallpaper on the lock screen, just black behind the clock.
   readonly property bool showWallpaper: false
@@ -30,12 +42,12 @@ Item {
   property bool syncingPasswordText: false
 
   readonly property string placeholderText: "Enter Password"
-  readonly property int fieldWidth: 381
+  readonly property int fieldWidth: clockStyle ? Math.round(unit * 0.42) : 381
   readonly property int fieldHeight: 67
   readonly property int outlineThickness: 3
-  readonly property int fieldFontSize: Math.round(Style.font.heading * 1.125)
-  readonly property int passwordDotFontSize: Math.round(Style.font.heading * 1.33)
-  readonly property int passwordDotLetterSpacing: Math.round(Style.font.heading * 0.6)  // space between stars
+  readonly property int fieldFontSize: clockStyle ? Math.round(unit * 0.015) : Math.round(Style.font.heading * 1.125)
+  readonly property int passwordDotFontSize: clockStyle ? Math.round(unit * 0.026) : Math.round(Style.font.heading * 1.33)
+  readonly property int passwordDotLetterSpacing: clockStyle ? Math.round(unit * 0.0055) : Math.round(Style.font.heading * 0.6)  // space between stars
   // Space to keep clear on each side of the field for the fingerprint icon
   // (icon width plus a gap) so the centered dots never run under it.
   readonly property real fingerprintReserve: fingerprintConfigured ? Math.round(fingerprintIcon.implicitWidth + 12) : 0
@@ -172,29 +184,72 @@ Item {
       wrapMode: Text.NoWrap
     }
 
-    // Big thin red clock (clock style), centred above the stars.
     Timer {
       interval: 1000
       running: root.clockStyle && root.showInput
       repeat: true
       triggeredOnStart: true
-      onTriggered: root.clockText = Qt.formatTime(new Date(), "HH:mm")
+      onTriggered: root.now = new Date()
     }
 
-    Text {
-      id: lockClock
+    // Hours (solid) over minutes (outline only). The outline is a thick stroke
+    // with the digit filled black on top: Outfit builds digits from overlapping
+    // pieces, and a plain stroke would show the seams inside them.
+    component ClockDigits: Shape {
+      id: digits
+      property string text
+      property bool outlined: false
       visible: root.clockStyle && root.showInput
-      textFormat: Text.PlainText
-      text: root.clockText
-      anchors.horizontalCenter: parent.horizontalCenter
-      anchors.bottom: inputField.top
-      anchors.bottomMargin: Math.round(root.fieldHeight * 0.35)
-      color: Commons.Color.accent
-      font.family: "Outfit"
-      font.features: ({ "tnum": 1 })   // equal-width digits, so the clock stays put
-      font.pixelSize: Math.round(root.width * 0.12)
-      font.weight: Font.ExtraLight
-      font.letterSpacing: -Math.round(root.width * 0.002)
+      preferredRendererType: Shape.CurveRenderer
+      x: root.unit * 0.032
+      ShapePath {
+        strokeWidth: digits.outlined ? root.unit * 0.0056 : -1
+        strokeColor: Commons.Color.accent
+        joinStyle: ShapePath.RoundJoin  // mitres leave spikes on the seams
+        fillColor: digits.outlined ? "transparent" : Commons.Color.accent
+        fillRule: ShapePath.WindingFill
+        PathText { text: digits.text; font: root.clockFont }
+      }
+      ShapePath {
+        strokeWidth: -1
+        fillColor: digits.outlined ? Commons.Color.background : "transparent"
+        fillRule: ShapePath.WindingFill
+        PathText { text: digits.outlined ? digits.text : ""; font: root.clockFont }
+      }
+    }
+
+    ClockDigits {
+      text: Qt.formatTime(root.now, "HH")
+      y: root.height * 0.071
+    }
+
+    ClockDigits {
+      text: Qt.formatTime(root.now, "mm")
+      outlined: true
+      y: root.height * 0.551
+    }
+
+    Column {
+      visible: root.clockStyle && root.showInput
+      anchors.right: parent.right
+      anchors.rightMargin: root.sideMargin
+      anchors.top: parent.top
+      anchors.topMargin: root.height * 0.07
+
+      Repeater {
+        model: ["dddd", "d MMMM"]
+        Text {
+          required property string modelData
+          required property int index
+          anchors.right: parent.right
+          textFormat: Text.PlainText
+          text: Qt.formatDate(root.now, modelData)
+          color: index === 0 ? Commons.Color.accent : Qt.darker(Commons.Color.accent, 1.43)
+          font.family: "Outfit"
+          font.pixelSize: Math.max(1, Math.round(root.unit * 0.044))
+          font.weight: Font.Light
+        }
+      }
     }
 
     BorderSurface {
@@ -202,11 +257,11 @@ Item {
       opacity: root.showInput ? 1 : 0
       width: root.fieldWidth
       height: root.fieldHeight
-      // Centre the name + password box as one group on screen.
-      anchors.horizontalCenter: parent.horizontalCenter
-      anchors.verticalCenter: parent.verticalCenter
-      anchors.verticalCenterOffset: (lockName.visible ? Math.round((lockName.height + lockName.anchors.bottomMargin) / 2) : 0)
-        + (lockClock.visible ? Math.round((lockClock.height + lockClock.anchors.bottomMargin) / 2) : 0)
+      // Clock style: bottom right. Boxed: the name + password box centred as
+      // one group on screen.
+      x: root.clockStyle ? root.width - width - root.sideMargin : Math.round((root.width - width) / 2)
+      y: root.clockStyle ? Math.round(root.height * 0.91 - height)
+        : Math.round((root.height - height + (lockName.visible ? lockName.height + lockName.anchors.bottomMargin : 0)) / 2)
       color: root.clockStyle ? "transparent" : Commons.Color.lock.background
       borderSpec: root.clockStyle ? ({ color: "transparent", widths: root.inputBorderSpec.widths, gradient: null }) : root.inputBorderSpec
       radius: Style.cornerRadius
@@ -216,13 +271,14 @@ Item {
         id: passwordInput
         anchors.fill: parent
         anchors.topMargin: inputField.borderTop
-        // Reserve the fingerprint icon's width on both sides so the centered
-        // dots stay symmetric and never slide under the icon as they grow.
-        anchors.rightMargin: inputField.borderRight + 18 + root.fingerprintReserve
+        // Boxed: reserve the fingerprint icon's width on both sides so the
+        // centered dots stay symmetric and never slide under the icon as they
+        // grow. Clock style: only on the right, flush with the date above.
+        anchors.rightMargin: (root.clockStyle ? 0 : inputField.borderRight + 18) + root.fingerprintReserve
         anchors.bottomMargin: inputField.borderBottom
-        anchors.leftMargin: inputField.borderLeft + 18 + root.fingerprintReserve
+        anchors.leftMargin: root.clockStyle ? 0 : inputField.borderLeft + 18 + root.fingerprintReserve
         verticalAlignment: TextInput.AlignVCenter
-        horizontalAlignment: TextInput.AlignHCenter
+        horizontalAlignment: root.clockStyle ? TextInput.AlignRight : TextInput.AlignHCenter
         activeFocusOnPress: true
         clip: true
         enabled: root.inputEnabled && !root.authenticatingPassword
@@ -275,7 +331,7 @@ Item {
         font.family: Style.font.family
         font.pixelSize: root.fieldFontSize
         font.italic: !root.authenticatingPassword && root.failureMessage.length > 0
-        horizontalAlignment: Text.AlignHCenter
+        horizontalAlignment: root.clockStyle ? Text.AlignRight : Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
       }
@@ -287,7 +343,7 @@ Item {
         id: fingerprintIcon
         objectName: "fingerprintIndicator"
         anchors.right: parent.right
-        anchors.rightMargin: inputField.borderRight + 18
+        anchors.rightMargin: root.clockStyle ? 0 : inputField.borderRight + 18
         anchors.verticalCenter: parent.verticalCenter
         visible: root.fingerprintConfigured
         text: "󰈷"

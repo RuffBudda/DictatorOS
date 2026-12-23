@@ -369,6 +369,13 @@ hl.unbind("SUPER + L")
 o.bind("SUPER + L", "Lock screen", "omarchy-system-lock")
 -- Workspace layout cycling (scrolling / floating modes) is disabled.
 hl.unbind("SUPER + ALT + L")
+-- Omarchy also puts it on the laptop's display key.
+hl.unbind("XF86Display")
+
+-- ── Mouse thumb button ──────────────────────────────────────────────────
+-- MX Master 3S: the button under the thumb rest goes to the next workspace that
+-- has windows (then back to the first). The mouse sends it as button 277.
+o.bind("mouse:277", "Next active workspace", hl.dsp.focus({ workspace = "m+1" }))
 
 -- ── Calculator (Fn+F12 on keyboards where it emits XF86Calculator) ──────
 o.bind("XF86Calculator", "Calculator", "omacalc")

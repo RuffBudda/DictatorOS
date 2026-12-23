@@ -55,8 +55,8 @@ focus-border-width = 1
 focus-border-alpha = 0.25
 
 # Selected: persistent chosen/current state.
-selected-color        = "#e8d5d6"
-selected-fill-alpha   = 0.18
+selected-color        = "#e5383b"
+selected-fill-alpha   = 0.30
 selected-border       = "#e5383b"
 selected-border-width = 0
 selected-border-alpha = 1.0

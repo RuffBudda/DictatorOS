@@ -1,0 +1,318 @@
+#!/usr/bin/python3
+"""red-rain: the DictatorOS screensaver. Red symbols fall on every screen and
+light up the crown where they hit it. Any key, click or mouse movement closes it.
+
+  red-rain                     run it now
+  red-rain --png FILE [WxH] [SECONDS]   draw one frame to a file, no window
+  red-rain --probe             check the window and graphics setup, then quit
+
+omarchy-overrides/bin/omarchy-launch-screensaver starts it. The graphics card
+does the drawing, in two passes: one value per symbol, then the symbols.
+The crown is the same model as bin/crown.
+"""
+import ctypes, fcntl, os, signal, sys, time
+
+ROWS = 56                    # lines of symbols on a screen
+FPS = 20
+RAMP = ".:-~+*#%@"
+WAKE_PX = 6                  # ignore smaller mouse jitter
+
+VERT = "void main(){vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);gl_Position=vec4(p,0.,1.);}"
+
+# Pass 1: one pixel per symbol. Red = brightness, green = which symbol.
+CELLS = """
+out vec4 o; uniform vec2 grid; uniform float t;
+const float PI=3.14159265, SP=PI*.4, BA=-.78, VA=-.08, RI=.82, BN=-.40, FL=.13, BL=.115;
+const vec3 L=vec3(-.5,.42,.757);
+float rnd(int a,int b){uint h=uint(a)*374761393u+uint(b)*668265263u;h=(h^(h>>13u))*1274126177u;h^=h>>16u;return float(h&65535u)/65536.;}
+float lit(float th,float y,float spin,bool outside){
+  float n=floor((th-spin)/SP+.5),w=(th-spin)/SP-n,top=VA+RI*(1.-2.*abs(w));
+  if(y>top)return -1.;
+  float a=n*SP+spin+w*SP*.45;vec2 v=vec2(sin(a),cos(a));
+  if(!outside)return .05+.17*max(0.,-dot(v,L.xz));
+  float m=max(0.,dot(v,L.xz)),l=.34+.42*m+.22*pow(m,12.);
+  if(y<BN){float c=(BA+BN)*.5;
+    if(abs(w)/.13+abs(y-c)/.13<1.)return .98;
+    if(abs(abs(w)-.5)/.07+abs(y-c)/.07<1.)return .8;
+    return min(y-BA,BN-y)<.075?l+.16:l*.55;}
+  return top-y<.11?l+.16:l;}
+float ray(vec2 p,float spin,float CT,float ST){
+  float best=-1.,depth=-9.,r0=1.+FL*p.y*CT,k=FL*ST,a=CT*CT-k*k,b=-p.y*ST*CT-r0*k,
+    d=b*b-a*(p.x*p.x+p.y*p.y*ST*ST-r0*r0);
+  if(d>=0.)for(int i=0;i<2;i++){
+    float s=(-b+(i==0?1.:-1.)*sqrt(d))/a,y=p.y*CT+s*ST,z=-p.y*ST+s*CT;
+    if(y<BA||y>VA+RI)continue;
+    float l=lit(atan(p.x,z),y,spin,z*CT-FL*ST>0.);
+    if(l>=0.){best=l;depth=s;break;}}
+  float tip=VA+RI+BL*.25,rad=1.+FL*tip;
+  for(int i=0;i<5;i++){float g=float(i)*SP+spin,z=rad*cos(g);
+    vec3 c=vec3(rad*sin(g),tip*CT-z*ST,tip*ST+z*CT);vec2 e=p-c.xy;float m=BL*BL-dot(e,e);
+    if(m>0.&&c.z+sqrt(m)>depth){depth=c.z+sqrt(m);best=(c.z>0.?.55:.28)+.45*max(0.,dot(vec3(e,sqrt(m)),L)/BL);}}
+  return best;}
+void main(){
+  ivec2 c=ivec2(gl_FragCoord.xy);int x=c.x,y=int(grid.y)-1-c.y;
+  float R=min(floor(grid.y*.85),floor(grid.x*.45)),u=2.62/R,spin=mod(t,16.)*2.*PI/16.,CT=cos(.36),ST=sin(.36);
+  float sum=0.,n=0.;
+  for(int i=0;i<4;i++){vec2 q=vec2(float(x)-grid.x*.5,float(y)-(grid.y-R)*.5)+vec2(float(i&1),float(i>>1))*.5+.25;
+    float l=ray(vec2(q.x*u*.5,1.44-q.y*u),spin,CT,ST);if(l>=0.){sum+=l;n+=1.;}}
+  float m=n>0.?min(.999,sum/n)*(.55+.45*n*.25):0.;
+  float k=grid.y/40.,H=grid.y,speed=(7.+9.*rnd(x,1))*k,len=(9.+14.*rnd(x,2))*k,per=H+len+22.*k*rnd(x,3),
+    d=mod(t*speed+per*rnd(x,4),per)-float(y),tr=d>=0.&&d<len?1.-d/len:0.,
+    glow=exp(-(d>=0.?d:d+per)/(34.*k)),l=0.,s=0.;
+  bool head=d>=0.&&d<1.;
+  if(m>0.){l=m*(.42+.68*glow)+(head?.3:0.);s=floor(min(l,.999)*9.);}
+  else if(tr>0.){l=head?.5:tr*.2;s=floor(rnd(x*977+y,int(floor(mod(t,4096.)*4.+float(y)*.37)))*9.);}
+  o=vec4(min(l,1.)*smoothstep(0.,1.5,t),(s+.5)/9.,0.,1.);}
+"""
+
+# Pass 2: the symbols.
+GLYPHS = """
+out vec4 o; uniform sampler2D cells, atlas; uniform vec2 cell, org; uniform float high;
+vec3 ramp(float l){vec3 a=vec3(74,14,17),b=vec3(150,20,24),c=vec3(229,56,59),d=vec3(255,77,79),e=vec3(255,190,190);
+  return (l<.35?mix(a,b,l/.35):l<.62?mix(b,c,(l-.35)/.27):l<.85?mix(c,d,(l-.62)/.23):mix(d,e,(l-.85)/.15))/255.;}
+void main(){
+  vec2 p=vec2(gl_FragCoord.x,high-gl_FragCoord.y)-org;ivec2 g=ivec2(floor(p/cell)),n=textureSize(cells,0);
+  if(g.x<0||g.y<0||g.x>=n.x||g.y>=n.y){o=vec4(0,0,0,1);return;}
+  vec2 v=texelFetch(cells,ivec2(g.x,n.y-1-g.y),0).rg;ivec2 q=ivec2(p-vec2(g)*cell);
+  float a=texelFetch(atlas,ivec2(q.x+int(floor(v.g*9.))*int(cell.x),q.y),0).r;
+  o=vec4(v.r<.02?vec3(0):ramp(v.r)*a*min(1.,v.r*12.),1.);}
+"""
+
+
+class Rain:
+    """Needs a current OpenGL context."""
+
+    def __init__(self, gles):
+        from OpenGL import GL
+        self.gl, self.size = GL, None
+        head = "#version 300 es\nprecision highp float;precision highp int;precision highp sampler2D;\n" if gles else "#version 330 core\n"
+        self.passes = [self.program(head + VERT, head + body) for body in (CELLS, GLYPHS)]
+        self.vao = GL.glGenVertexArrays(1)
+        self.fbo = GL.glGenFramebuffers(1)
+        self.cells, self.atlas = GL.glGenTextures(2)
+
+    def program(self, vert, frag):
+        GL, prog = self.gl, self.gl.glCreateProgram()
+        for kind, text in ((GL.GL_VERTEX_SHADER, vert), (GL.GL_FRAGMENT_SHADER, frag)):
+            s = GL.glCreateShader(kind)
+            GL.glShaderSource(s, text)
+            GL.glCompileShader(s)
+            if not GL.glGetShaderiv(s, GL.GL_COMPILE_STATUS):
+                raise RuntimeError(GL.glGetShaderInfoLog(s))
+            GL.glAttachShader(prog, s)
+        GL.glLinkProgram(prog)
+        if not GL.glGetProgramiv(prog, GL.GL_LINK_STATUS):
+            raise RuntimeError(GL.glGetProgramInfoLog(prog))
+        return prog
+
+    def texture(self, tex, fmt, layout, w, h, data):
+        GL = self.gl
+        GL.glBindTexture(GL.GL_TEXTURE_2D, tex)
+        GL.glPixelStorei(GL.GL_UNPACK_ALIGNMENT, 1)
+        GL.glTexImage2D(GL.GL_TEXTURE_2D, 0, fmt, w, h, 0, layout, GL.GL_UNSIGNED_BYTE, data)
+        for k in (GL.GL_TEXTURE_MIN_FILTER, GL.GL_TEXTURE_MAG_FILTER):
+            GL.glTexParameteri(GL.GL_TEXTURE_2D, k, GL.GL_NEAREST)
+
+    def resize(self, w, h):
+        GL, self.size = self.gl, (w, h)
+        self.ch = max(8, round(min(h, w) / ROWS))
+        self.cw = max(4, round(self.ch / 2))
+        self.cols, self.rows = max(1, w // self.cw), max(1, h // self.ch)
+        self.texture(self.cells, GL.GL_RGBA8, GL.GL_RGBA, self.cols, self.rows, None)
+        aw, data = glyphs(self.cw, self.ch)
+        self.texture(self.atlas, GL.GL_R8, GL.GL_RED, aw, self.ch, data)
+
+    def draw(self, target, w, h, t):
+        GL = self.gl
+        if self.size != (w, h):
+            self.resize(w, h)
+        GL.glDisable(GL.GL_BLEND)
+        GL.glBindVertexArray(self.vao)
+        first, second = self.passes
+        put = lambda p, name, *v: getattr(GL, "glUniform%d%s" % (len(v), "f" if isinstance(v[0], float) else "i"))(GL.glGetUniformLocation(p, name), *v)
+        GL.glBindFramebuffer(GL.GL_FRAMEBUFFER, self.fbo)
+        GL.glFramebufferTexture2D(GL.GL_FRAMEBUFFER, GL.GL_COLOR_ATTACHMENT0, GL.GL_TEXTURE_2D, self.cells, 0)
+        GL.glViewport(0, 0, self.cols, self.rows)
+        GL.glUseProgram(first)
+        put(first, "grid", float(self.cols), float(self.rows))
+        put(first, "t", float(t))
+        GL.glDrawArrays(GL.GL_TRIANGLES, 0, 3)
+        GL.glBindFramebuffer(GL.GL_FRAMEBUFFER, target)
+        GL.glViewport(0, 0, w, h)
+        GL.glUseProgram(second)
+        for unit, (name, tex) in enumerate((("cells", self.cells), ("atlas", self.atlas))):
+            GL.glActiveTexture(GL.GL_TEXTURE0 + unit)
+            GL.glBindTexture(GL.GL_TEXTURE_2D, tex)
+            put(second, name, unit)
+        GL.glActiveTexture(GL.GL_TEXTURE0)
+        put(second, "cell", float(self.cw), float(self.ch))
+        put(second, "org", float((w - self.cols * self.cw) // 2), float((h - self.rows * self.ch) // 2))
+        put(second, "high", float(h))
+        GL.glDrawArrays(GL.GL_TRIANGLES, 0, 3)
+
+
+def glyphs(cw, ch):
+    """The nine symbols side by side, one byte per pixel."""
+    import cairo
+    w = cw * len(RAMP)
+    s = cairo.ImageSurface(cairo.FORMAT_ARGB32, w, ch)
+    c = cairo.Context(s)
+    c.select_font_face("GeistMono Nerd Font", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
+    c.set_font_size(ch * .82)
+    c.set_source_rgb(1, 1, 1)
+    up, down = c.font_extents()[:2]
+    for i, sym in enumerate(RAMP):
+        c.save()
+        c.rectangle(i * cw, 0, cw, ch)
+        c.clip()
+        c.move_to(i * cw + (cw - c.text_extents(sym).x_advance) / 2, (ch + up - down) / 2)
+        c.show_text(sym)
+        c.restore()
+    s.flush()
+    raw, stride = bytes(s.get_data()), s.get_stride()
+    return w, b"".join(raw[y * stride + 3:y * stride + 3 + w * 4:4] for y in range(ch))
+
+
+def png(path, size="2560x1600", t="6"):
+    os.environ["PYOPENGL_PLATFORM"] = "egl"
+    from OpenGL import EGL, GL
+    import cairo
+    w, h = map(int, size.split("x"))
+    dpy = EGL.eglGetDisplay(EGL.EGL_DEFAULT_DISPLAY)
+    EGL.eglInitialize(dpy, None, None)
+    EGL.eglBindAPI(EGL.EGL_OPENGL_API)
+    cfg, n = (EGL.EGLConfig * 1)(), EGL.EGLint()
+    EGL.eglChooseConfig(dpy, [EGL.EGL_SURFACE_TYPE, EGL.EGL_PBUFFER_BIT, EGL.EGL_RENDERABLE_TYPE, EGL.EGL_OPENGL_BIT, EGL.EGL_NONE], cfg, 1, n)
+    ctx = EGL.eglCreateContext(dpy, cfg[0], EGL.EGL_NO_CONTEXT, [0x3098, 3, 0x30FB, 3, 0x30FD, 1, EGL.EGL_NONE])
+    surf = EGL.eglCreatePbufferSurface(dpy, cfg[0], [EGL.EGL_WIDTH, 16, EGL.EGL_HEIGHT, 16, EGL.EGL_NONE])
+    EGL.eglMakeCurrent(dpy, surf, surf, ctx)
+    rain, tex, fbo = Rain(False), GL.glGenTextures(1), GL.glGenFramebuffers(1)
+    rain.texture(tex, GL.GL_RGBA8, GL.GL_RGBA, w, h, None)
+    GL.glBindFramebuffer(GL.GL_FRAMEBUFFER, fbo)
+    GL.glFramebufferTexture2D(GL.GL_FRAMEBUFFER, GL.GL_COLOR_ATTACHMENT0, GL.GL_TEXTURE_2D, tex, 0)
+    start = time.time()
+    for i in range(100):
+        rain.draw(fbo, w, h, float(t))
+    GL.glFinish()
+    print("%s: %.2f ms a frame" % (GL.glGetString(GL.GL_RENDERER).decode(), (time.time() - start) * 10))
+    raw = bytes(GL.glReadPixels(0, 0, w, h, GL.GL_BGRA, GL.GL_UNSIGNED_BYTE))
+    flip = bytearray(b"".join(raw[y * w * 4:(y + 1) * w * 4] for y in reversed(range(h))))
+    cairo.ImageSurface.create_for_data(flip, cairo.FORMAT_RGB24, w, h).write_to_png(path)
+
+
+def show(probe=False):
+    # Only one at a time.
+    lock = open(os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "red-rain.lock"), "w")
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        return 0
+    ctypes.CDLL("libgtk4-layer-shell.so.0")       # must load before GTK
+    import gi
+    gi.require_version("Gtk", "4.0")
+    gi.require_version("Gdk", "4.0")
+    gi.require_version("Gtk4LayerShell", "1.0")
+    from gi.repository import Gdk, GLib, GLibUnix, Gtk, Gtk4LayerShell as Shell
+    from OpenGL import GL
+    Gtk.init()
+    loop, start, windows, result = GLib.MainLoop(), time.monotonic(), {}, [0]
+
+    def leave(*_):
+        loop.quit()
+        return True
+
+    def fail(error):
+        print("red-rain:", error, file=sys.stderr)
+        result[0] = 1
+        loop.quit()
+
+    def cover(monitor):
+        win, area, state = Gtk.Window(), Gtk.GLArea(), {}
+        Shell.init_for_window(win)
+        Shell.set_monitor(win, monitor)
+        Shell.set_namespace(win, "omarchy-screensaver")
+        if probe:                                 # a speck behind everything
+            Shell.set_layer(win, Shell.Layer.BACKGROUND)
+            area.set_size_request(32, 20)
+        else:
+            Shell.set_layer(win, Shell.Layer.OVERLAY)
+            Shell.set_exclusive_zone(win, -1)
+            Shell.set_keyboard_mode(win, Shell.KeyboardMode.EXCLUSIVE)
+            for edge in (Shell.Edge.TOP, Shell.Edge.BOTTOM, Shell.Edge.LEFT, Shell.Edge.RIGHT):
+                Shell.set_anchor(win, edge, True)
+
+        def render(area, _ctx):
+            try:
+                if "rain" not in state:
+                    state["rain"] = Rain(area.get_context().get_api() == Gdk.GLAPI.GLES)
+                scale = win.get_surface().get_scale()
+                w, h = round(area.get_width() * scale), round(area.get_height() * scale)
+                view = GL.glGetIntegerv(GL.GL_VIEWPORT)
+                w, h = int(view[2]) or w, int(view[3]) or h
+                state["rain"].draw(int(GL.glGetIntegerv(GL.GL_FRAMEBUFFER_BINDING)), w, h, time.monotonic() - start)
+                state["frames"] = state.get("frames", 0) + 1
+                state["info"] = "%dx%d, scale %.2f, %s" % (w, h, scale, GL.glGetString(GL.GL_RENDERER).decode())
+            except Exception as error:
+                fail(error)
+            return True
+
+        area.connect("render", render)
+        area.connect("realize", lambda a: a.get_error() and fail(a.get_error().message))
+        win.set_child(area)
+        win.set_cursor(Gdk.Cursor.new_from_name("none"))
+        if not probe:
+            keys, mouse = Gtk.EventControllerKey(), Gtk.EventControllerMotion()
+            keys.connect("key-pressed", leave)
+            at = []
+
+            def moved(_c, x, y):
+                if not at:
+                    at.extend((x, y))             # where the pointer already was
+                elif abs(x - at[0]) + abs(y - at[1]) > WAKE_PX:
+                    leave()
+            mouse.connect("motion", moved)
+            click = Gtk.GestureClick(button=0)
+            click.connect("pressed", leave)
+            wheel = Gtk.EventControllerScroll(flags=Gtk.EventControllerScrollFlags.BOTH_AXES)
+            wheel.connect("scroll", leave)
+            for c in (keys, mouse, click, wheel):
+                win.add_controller(c)
+        win.present()
+        windows[monitor] = (win, area, state)
+
+    screens = Gdk.Display.get_default().get_monitors()
+
+    def refresh(*_):
+        now = [screens.get_item(i) for i in range(screens.get_n_items())]
+        for m in [m for m in windows if m not in now]:
+            windows.pop(m)[0].destroy()
+        for m in now:
+            if m not in windows:
+                cover(m)
+
+    def tick():
+        for _w, area, _s in windows.values():
+            area.queue_render()
+        return True
+
+    screens.connect("items-changed", refresh)
+    refresh()
+    GLib.timeout_add(1000 // FPS, tick)
+    for sig in (signal.SIGTERM, signal.SIGINT):
+        GLibUnix.signal_add(GLib.PRIORITY_HIGH, sig, leave)
+    if probe:
+        GLib.timeout_add(1200, leave)
+    loop.run()
+    if probe:
+        for _w, _a, state in windows.values():
+            print(state.get("frames", 0), "frames", state.get("info", "- nothing drawn"))
+    return result[0]
+
+
+if __name__ == "__main__":
+    if {"-h", "--help"} & set(sys.argv[1:]):
+        print(__doc__.strip())
+    elif sys.argv[1:2] == ["--png"]:
+        png(*sys.argv[2:5])
+    else:
+        sys.exit(show("--probe" in sys.argv))

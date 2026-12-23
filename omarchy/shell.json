@@ -1,13 +1,13 @@
 {
   "bar": {
     "background": "opaque",
-    "centerAnchor": "omarchy.clock",
+    "centerAnchor": "abu.clock",
     "layout": {
       "center": [
         {
+          "id": "abu.clock",
           "format": "ddd d MMM HH:mm",
           "formatAlt": "d MMMM 'W'ww yyyy",
-          "id": "omarchy.clock",
           "verticalFormat": "HH\n—\nmm"
         }
       ],
@@ -117,7 +117,7 @@
   },
   "idle": {
     "lock": 0,
-    "screensaver": 0
+    "screensaver": 150
   },
   "plugins": [
     {

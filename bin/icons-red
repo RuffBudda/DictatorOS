@@ -3,9 +3,10 @@
 # Omarchy 4.6 colours its own icons from the theme. Apps outside its set
 # (Blender, nvtop, WindTerm, ...) keep their own colours. This makes a red
 # version of each one in omarchy/icons/<set>/, where Omarchy looks for user
-# icons, and applies the set again.
+# icons, and applies the set again. icons-red.path (a systemd user unit from
+# install.sh) runs it after each app install.
 #
-#   bin/icons-red            # make the missing icons (run again after you install an app)
+#   bin/icons-red            # make the missing icons now
 #   bin/icons-red --list     # show which apps have no red icon
 set -euo pipefail
 DOT="$(dirname "$(dirname "$(readlink -f "$0")")")"

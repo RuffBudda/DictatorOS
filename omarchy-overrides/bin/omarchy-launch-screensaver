@@ -1,0 +1,12 @@
+#!/bin/bash
+# Red Rain (bin/red-rain) instead of Omarchy's screensaver. With options, such
+# as --effect, Omarchy's own one runs.
+# The extra argument is Omarchy's program path: its idle service closes the
+# screensaver by looking for that path in the list of running programs.
+stock=/usr/lib/omarchy-screensaver/omarchy-screensaver
+for argument in "$@"; do
+  [[ $argument == force || $argument == --force ]] || exec "$stock" "$@"
+done
+# The menu's "Screensaver Off" switch; "force" (System > Screensaver) ignores it.
+[[ $# -eq 0 ]] && omarchy-toggle-enabled screensaver-off && exit 0
+exec "$(dirname "$(readlink -f "$0")")/../../bin/red-rain" --instead-of "$stock"

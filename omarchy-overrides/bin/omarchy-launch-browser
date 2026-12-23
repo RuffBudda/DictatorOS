@@ -1,0 +1,36 @@
+#!/bin/bash
+# Links open on the workspace you are on. Omarchy hands a link to the Chromium
+# window used last and then jumps to that window's workspace. Here:
+#   - a Chromium window on this workspace gets the link as a new tab;
+#   - with none here, the link opens in a new Chromium window here.
+# Anything else (no link, --private, a different default browser) goes to
+# Omarchy's own omarchy-launch-browser.
+stock=/usr/share/omarchy/bin/omarchy-launch-browser
+
+[[ $# -gt 0 && -n ${HYPRLAND_INSTANCE_SIGNATURE:-} ]] || exec "$stock" "$@"
+for argument in "$@"; do
+  [[ -z $argument || $argument == -* ]] && exec "$stock" "$@"
+done
+[[ $(omarchy-cmd-default-browser) == chromium.desktop ]] || exec "$stock" "$@"
+workspace=$(hyprctl activeworkspace -j 2>/dev/null | jq -r '.id // empty') || true
+[[ $workspace =~ ^[0-9]+$ ]] || exec "$stock" "$@"
+
+# Class "chromium" is a browser window; web apps are "chrome-<site>".
+# focusHistoryID 0 is the focused window.
+read -r address focused < <(hyprctl clients -j | jq -r --argjson ws "$workspace" '
+  map(select(.class == "chromium" and .workspace.id == $ws))
+  | sort_by(.focusHistoryID)[0] // empty | "\(.address) \(.focusHistoryID)"')
+
+if [[ -n $address ]]; then
+  # Chromium puts a new tab in its window that had the focus last.
+  if [[ $focused != 0 ]]; then
+    hyprctl dispatch "hl.dsp.focus({ window = \"address:$address\" })" >/dev/null
+    sleep 0.1
+  fi
+  exec "$stock" "$@"
+fi
+
+omarchy-cmd-browser-handoff chromium --new-window "$@" ||
+  exec systemd-run --user --quiet --collect --unit="omarchy-browser-$(date +%s%N)" \
+    --property=StandardOutput=null --property=StandardError=null \
+    uwsm-app -- chromium --new-window "$@"
