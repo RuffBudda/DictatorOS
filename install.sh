@@ -76,6 +76,7 @@ link omarchy/themes/red                      ~/.config/omarchy/themes/red
 link fastfetch/config.jsonc                    ~/.config/fastfetch/config.jsonc
 link bin/fetch                                ~/.local/bin/fetch
 link bin/fetch                                ~/.local/bin/neofetch
+link bin/crown                                ~/.local/bin/crown
 link bin/downloads-host                       ~/.local/bin/downloads-host
 link bin/t3-window                            ~/.local/bin/t3-window
 link bin/telegram-away                        ~/.local/bin/telegram-away

@@ -180,7 +180,7 @@ configuration again.
 - `omarchy/shell.json`, `omarchy/plugins/abu.*`, `omarchy/themes/red`, `omarchy/hooks/…`, `omarchy/branding/…` → `~/.config/omarchy/`
 - `applications/*.desktop` → `~/.local/share/applications/`
 - `autostart/RQuickShare.desktop` → `~/.config/autostart/` (starts Quickshare at login)
-- `fastfetch/config.jsonc` → `~/.config/fastfetch/`. `bin/fetch` → `~/.local/bin/fetch` and `~/.local/bin/neofetch`.
+- `fastfetch/config.jsonc` → `~/.config/fastfetch/`. `bin/fetch` → `~/.local/bin/fetch` and `~/.local/bin/neofetch`. `bin/crown` → `~/.local/bin/crown`.
 
 It also changes `~/.config/chromium-flags.conf`. It sets vertical tabs and the
 `chromium/blank-newtab` new tab page, and it removes the yt-dlp extension. If Chromium is
@@ -627,13 +627,15 @@ widgets are below it.
 ### `fetch` / `neofetch`
 
 `fastfetch/config.jsonc` and `fastfetch/logo.txt` show the system information as
-**DictatorOS (Omarchy x.y)** in red, with the DictatorOS logo. The logo is a crown made of
-tiles above the name.
+**DictatorOS (Omarchy x.y)** in red, with the DictatorOS crown. In a terminal this is the 3D
+crown from `bin/crown`. If the window is less than 80 columns wide, or the output is not a
+terminal, it is the small crown made of tiles above the name (`logo.txt`).
 
 - `fetch` and `neofetch` (`bin/fetch`, linked into `~/.local/bin`) both run it. The neofetch
   project has stopped.
-- In a terminal, the crown builds first. The rows come up from the bottom, then the name
-  types out (about 0.7 s). Then fastfetch shows the information next to it.
+- In a terminal, the crown builds first. It comes up from the ground, turns, and stops with
+  one point at the front (2.6 s). Then fastfetch shows the information next to it. Push a
+  key to skip this.
 - `FETCH_NO_ANIM=1` stops the animation.
 
 ### Obsidian: heading colours
