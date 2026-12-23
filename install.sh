@@ -50,16 +50,14 @@ link omarchy/hooks/post-update.d/dotfiles-check.hook ~/.config/omarchy/hooks/pos
 link omarchy/plugins/abu.notifications         ~/.config/omarchy/plugins/abu.notifications
 link omarchy/plugins/abu.alttab              ~/.config/omarchy/plugins/abu.alttab
 link omarchy/plugins/abu.taskview            ~/.config/omarchy/plugins/abu.taskview
+link omarchy/plugins/abu.spotlight           ~/.config/omarchy/plugins/abu.spotlight
 link omarchy/plugins/abu.desktop-osd         ~/.config/omarchy/plugins/abu.desktop-osd
 link omarchy/plugins/abu.workspaces          ~/.config/omarchy/plugins/abu.workspaces
 link omarchy/plugins/abu.tray                ~/.config/omarchy/plugins/abu.tray
 link omarchy/plugins/abu.lock                ~/.config/omarchy/plugins/abu.lock
-link omarchy/plugins/abu.bar                 ~/.config/omarchy/plugins/abu.bar
-link omarchy/plugins/abu.monitor             ~/.config/omarchy/plugins/abu.monitor
 link omarchy/plugins/abu.github-graph        ~/.config/omarchy/plugins/abu.github-graph
 link omarchy/plugins/abu.openvpn             ~/.config/omarchy/plugins/abu.openvpn
 link omarchy/plugins/abu.stickynotes         ~/.config/omarchy/plugins/abu.stickynotes
-link omarchy/plugins/abu.power             ~/.config/omarchy/plugins/abu.power
 link omarchy/plugins/abu.wallpaper-fade      ~/.config/omarchy/plugins/abu.wallpaper-fade
 link omarchy/plugins/abu.printjobs           ~/.config/omarchy/plugins/abu.printjobs
 link omarchy/plugins/abu.telegram-away      ~/.config/omarchy/plugins/abu.telegram-away

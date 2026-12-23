@@ -25,7 +25,9 @@ REMOVE_PKGS=(
 grep -q AuthenticAMD /proc/cpuinfo && REMOVE_PKGS+=(intel-ucode)
 
 # ── Packages to add ────────────────────────────────────────
-ADD_PKGS=(claude-desktop fwupd blender speedtest-cli)  # claude-desktop comes from the omarchy repo
+ADD_PKGS=(claude-desktop fwupd blender speedtest-cli  # claude-desktop comes from the omarchy repo
+          libqalculate                               # sums in Spotlight (abu.spotlight)
+          gtk4-layer-shell python-gobject python-opengl python-cairo)  # screensaver (bin/red-rain)
 AUR_PKGS=(stremio windterm-bin chiaki-ng onlyoffice-bin)  # built from the AUR with yay
 
 # Agent desktops (desktop-mcp): nested sway desktops, pointer/keyboard control,

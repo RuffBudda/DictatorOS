@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "abu.spotlight",
+  "name": "Spotlight",
+  "version": "1.0.0",
+  "author": "abu",
+  "description": "Search apps and system settings from one bar",
+  "kinds": ["menu"],
+  "keepLoaded": true,
+  "entryPoints": { "menu": "Spotlight.qml" }
+}

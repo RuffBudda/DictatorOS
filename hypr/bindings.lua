@@ -224,6 +224,12 @@ o.bind("SUPER + E", "File manager", { omarchy = "files" })
 hl.unbind("SUPER + V")
 o.bind("SUPER + V", "Clipboard history", { panel = "omarchy.clipboard" })
 
+-- ── Spotlight ───────────────────────────────────────────────────────────
+-- Was: Omarchy menu, which moves to SUPER+ALT+SPACE (was: Apps, which
+-- Spotlight finds). Panel: ~/dotfiles/omarchy/plugins/abu.spotlight
+o.rebind("SUPER + SPACE", "Spotlight", "omarchy-shell -q spotlight toggle")
+o.rebind("SUPER + ALT + SPACE", "Omarchy menu", { menu = "root" })
+
 -- ── Task View (Windows: Win+Tab) ────────────────────────────────────────
 -- Was: Next workspace. Now: every desktop with thumbnails of its windows.
 -- Click or arrows + Enter to go; 1-0 jumps to a desktop; Esc closes.

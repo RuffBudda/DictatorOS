@@ -57,7 +57,7 @@
 -- hl.gesture({ fingers = 3, direction = "right", action = function() hl.dispatch(hl.dsp.focus({ direction = "r" })) end })
 
 -- No three-finger swipe up (AI console) or down (Omarchy menu). Left/right still
--- change workspace. The keys still work: SUPER+~ and SUPER+SPACE.
+-- change workspace. The keys still work: SUPER+~ and SUPER+ALT+SPACE.
 hl.gesture({ fingers = 3, direction = "up", action = "unset" })
 hl.gesture({ fingers = 3, direction = "down", action = "unset" })
 

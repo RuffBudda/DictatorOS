@@ -1,0 +1,23 @@
+{
+  "search": "Search",
+  "type.app": "App",
+  "type.command": "Setting",
+  "type.calculator": "Calculator",
+  "type.web": "Web",
+  "row.ask": "Ask Claude: %1",
+  "row.web": "Search Google for %1",
+  "row.weather": "Weather in %1",
+  "type.ask": "Answer",
+  "type.weather": "Weather",
+  "loading.ask": "Thinking…",
+  "loading.weather": "Checking the weather…",
+  "error.ask": "Claude couldn't answer that.",
+  "error.weather": "Couldn't get the weather for that place.",
+  "hint.ask": "From Claude's memory · Type to reply · Enter copies · Ctrl+Enter checks the web",
+  "hint.weather": "Weather data by Open-Meteo.com · Type to reply · Enter copies",
+  "hint.error": "Enter searches Google · Esc closes",
+  "loading.web": "Searching the web…",
+  "error.web": "Claude couldn't answer that.",
+  "hint.web": "Claude, with web search · Type to reply · Enter copies",
+  "reply": "Reply"
+}

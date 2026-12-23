@@ -1,4 +1,5 @@
--- Per-screen layout. Written by the bar's monitor panel (bin/monitor-layout).
+-- Per-screen layout. Written by bin/display-settings (nwg-displays). A choice
+-- saved in Omarchy's display panel wins over the value here.
 -- External screens are matched by description, so each monitor keeps its own
 -- mode; screens not plugged in keep their saved rules.
 
@@ -20,6 +21,6 @@ hl.monitor({
     output = "desc:Ancor Communications Inc ASUS PB287Q 0x00022D0D",
     mode = "2560x1440@59.95",
     position = "1600x0",
-    scale = 1,
+    scale = 1.25,
     transform = 0
 })
