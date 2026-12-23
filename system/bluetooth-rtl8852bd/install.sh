@@ -40,6 +40,8 @@ KLOG=$(journalctl -k -b --no-pager)
 
 echo "==> Packages"
 pacman -S --needed --noconfirm innoextract dkms "$(pacman -Qqo /usr/lib/modules/$(uname -r)/vmlinuz)-headers" >/dev/null
+# Keep dkms when updates clean up packages nothing else needs (Omarchy 4.6 removed it).
+pacman -D --asexplicit dkms >/dev/null
 
 echo "==> Firmware"
 WORK=$(mktemp -d); trap 'rm -rf "$WORK"' EXIT

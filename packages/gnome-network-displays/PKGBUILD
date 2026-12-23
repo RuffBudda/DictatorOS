@@ -1,7 +1,7 @@
 # Maintainer: Mark Wagie <mark dot wagie at proton dot me>
 pkgname=gnome-network-displays
 pkgver=0.99.0
-pkgrel=1.1  # local: fix-autofree-crash.patch (crash on close)
+pkgrel=2.1  # AUR's 2 plus fix-autofree-crash.patch (crash on close); keep it above AUR's pkgrel
 pkgdesc="Screencasting for GNOME. Supports the Miracast and Chromecast protocols."
 arch=('x86_64')
 url="https://gitlab.gnome.org/GNOME/gnome-network-displays"

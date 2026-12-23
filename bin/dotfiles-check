@@ -67,7 +67,7 @@ fi
 
 # 5. Patched Network Displays replaced by the AUR original (crashes on close)?
 v=$(pacman -Q gnome-network-displays 2>/dev/null | awk '{print $2}')
-if [[ -n $v && $v != *-1.1 ]]; then
+if [[ -n $v && $v != *-*.1 ]]; then
   notify "Network Displays was updated" "The close-crash fix may be gone. Click to rebuild the patched version." \
     --exec omarchy-launch-floating-terminal-with-presentation "cd $DOT/packages/gnome-network-displays && makepkg -sfi --nocheck"
 fi
