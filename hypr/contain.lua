@@ -29,14 +29,15 @@ local own = cgroup("self") -- Hyprland's own (keybinding exec_cmd launches)
 
 local function contain(win)
   if not (win and win.pid and win.pid > 0 and win.workspace) then return end
-  if win.workspace.id <= 0 then return end
+  -- Special workspaces (the drop-down console) have no id: leave those alone.
+  if (win.workspace.id or 0) <= 0 then return end
   local cg = cgroup(win.pid)
   if not cg or cg == own or not cg:match("%.scope$") then return end
 
   local target
   local seen = {}
   for _, w in ipairs(hl.get_windows()) do
-    if w.address ~= win.address and w.mapped and w.workspace and w.workspace.id > 0 then
+    if w.address ~= win.address and w.mapped and w.workspace and (w.workspace.id or 0) > 0 then
       if w.pid == win.pid then return end
       if seen[w.pid] == nil then seen[w.pid] = (cgroup(w.pid) == cg) end
       if seen[w.pid] then
