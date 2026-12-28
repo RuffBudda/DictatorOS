@@ -40,7 +40,7 @@ BarWidget {
     id: button
     anchors.fill: parent
     bar: root.bar
-    text: root.unmerged > 0 ? "\u{F062C} " + Commons.I18n.formatNumber(root.unmerged) : "\u{F062C}"
+    text: root.unmerged > 0 ? "\u{F062C}  " + Commons.I18n.formatNumber(root.unmerged) : "\u{F062C}"
     active: root.unmerged > 0
     dimmed: root.unmerged === 0
     tooltipText: root.unmerged > 0

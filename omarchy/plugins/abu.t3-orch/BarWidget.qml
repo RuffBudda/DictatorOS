@@ -48,7 +48,7 @@ BarWidget {
     id: button
     anchors.fill: parent
     bar: root.bar
-    text: root.running > 0 ? "\u{F04AA} " + Commons.I18n.formatNumber(root.running) : "\u{F04AA}"
+    text: root.running > 0 ? "\u{F04AA}   " + Commons.I18n.formatNumber(root.running) : "\u{F04AA}"
     active: root.running > 0
     dimmed: root.running === 0
     tooltipText: root.running > 0
