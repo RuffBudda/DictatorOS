@@ -1,0 +1,19 @@
+[Desktop Entry]
+Name=Claude WO
+Comment=Claude, work account
+Keywords=AI;Chat;Claude;Code;Work;WO;
+Exec=/home/abu/dotfiles/bin/claude-profile wo
+Icon=claude-desktop
+Type=Application
+StartupNotify=true
+SingleMainWindow=true
+Categories=Utility;Development;
+Actions=NewChat;NewCode;
+
+[Desktop Action NewChat]
+Name=New Chat
+Exec=/home/abu/dotfiles/bin/claude-profile wo "claude://claude.ai/new?surface=chat&source=desktop_action"
+
+[Desktop Action NewCode]
+Name=New Claude Code Session
+Exec=/home/abu/dotfiles/bin/claude-profile wo "claude://code/new?source=desktop_action"

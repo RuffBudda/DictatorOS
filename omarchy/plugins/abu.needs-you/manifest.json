@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "abu.needs-you",
+  "name": "Needs You",
+  "version": "1.0.0",
+  "author": "RuffBudda",
+  "license": "MIT",
+  "description": "A pill by the clock, and a notification, when T3 Code or Claude Code is waiting for your answer or approval. Click it to go to that window. Data comes from bin/needs-you.",
+  "kinds": [
+    "service",
+    "bar-widget"
+  ],
+  "keepLoaded": true,
+  "entryPoints": {
+    "service": "Service.qml",
+    "barWidget": "BarWidget.qml"
+  },
+  "barWidget": {
+    "displayName": "Needs You",
+    "description": "Claude or T3 Code is waiting for you.",
+    "category": "Productivity",
+    "allowMultiple": false,
+    "defaultSection": "center"
+  }
+}

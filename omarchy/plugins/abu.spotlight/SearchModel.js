@@ -25,7 +25,10 @@ function mergeResults(query, rows) {
     else if (quality < 0) continue
     ranked.push({ row, source, quality })
   }
-  ranked.sort((a, b) => a.quality - b.quality || a.source - b.source)
+  // Closest matches first (exact name, starts with, contains), apps before
+  // settings, and each of those groups in alphabetical order.
+  ranked.sort((a, b) => a.quality - b.quality || a.source - b.source
+    || String(a.row.name).localeCompare(String(b.row.name)))
 
   const counts = {}
   const ids = new Set()

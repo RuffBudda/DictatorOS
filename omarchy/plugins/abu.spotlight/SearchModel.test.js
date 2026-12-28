@@ -13,6 +13,12 @@ test("ranks exact, prefix, substring, then secondary matches, apps before settin
     ["calculator:42", "app:Edit", "command:Edit", "app:Editor", "app:Text Editor", "app:Kate"])
 })
 
+test("lists equally good matches alphabetically, whatever order they arrive in", () => {
+  const rows = [row("command", "Claude setup"), row("app", "Claude WO"), row("app", "claude Code PE"), row("app", "My Claude"), row("app", "Claude PE")]
+  assert.deepEqual(Search.mergeResults("claud", rows).map(item => item.name),
+    ["claude Code PE", "Claude PE", "Claude WO", "Claude setup", "My Claude"])
+})
+
 test("offers the web only when nothing else matches", () => {
   const web = row("web", "kate")
   assert.deepEqual(Search.mergeResults("kate", [web, row("app", "Kate")]).map(item => item.kind), ["app"])

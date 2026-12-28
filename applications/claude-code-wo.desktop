@@ -1,0 +1,13 @@
+[Desktop Entry]
+Version=1.0
+Name=Claude Code WO
+Comment=Claude Code in a terminal, work account
+Keywords=AI;Claude;Code;Terminal;Work;WO;
+Exec=omarchy-agent --agent claude --account-home=/home/abu/.claude_work --app-id=org.omarchy.claude-wo
+Icon=omarchy-agent-claude
+X-Omarchy-Titlebar-Icon=omarchy-agent-claude-logo
+StartupWMClass=org.omarchy.claude-wo
+Terminal=false
+Type=Application
+Categories=Development;
+X-Omarchy-Dock-Click=new

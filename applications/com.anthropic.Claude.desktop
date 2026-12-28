@@ -1,0 +1,21 @@
+[Desktop Entry]
+Name=Claude PE
+Comment=Claude, personal account
+Keywords=AI;Chat;Claude;Code;Personal;PE;
+Exec=/home/abu/dotfiles/bin/claude-profile link %u
+Icon=claude-desktop
+Type=Application
+StartupNotify=true
+StartupWMClass=com.anthropic.Claude
+SingleMainWindow=true
+MimeType=x-scheme-handler/claude;application/vnd.anthropic.mcpb;application/vnd.anthropic.skill;
+Categories=Utility;Development;
+Actions=NewChat;NewCode;
+
+[Desktop Action NewChat]
+Name=New Chat
+Exec=/home/abu/dotfiles/bin/claude-profile pe "claude://claude.ai/new?surface=chat&source=desktop_action"
+
+[Desktop Action NewCode]
+Name=New Claude Code Session
+Exec=/home/abu/dotfiles/bin/claude-profile pe "claude://code/new?source=desktop_action"

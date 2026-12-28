@@ -1,0 +1,13 @@
+[Desktop Entry]
+Version=1.0
+Name=Claude Code PE
+Comment=Claude Code in a terminal, personal account
+Keywords=AI;Claude;Code;Terminal;Personal;PE;
+Exec=omarchy-agent --agent claude --account-home= --app-id=org.omarchy.claude
+Icon=omarchy-agent-claude
+X-Omarchy-Titlebar-Icon=omarchy-agent-claude-logo
+StartupWMClass=org.omarchy.claude
+Terminal=false
+Type=Application
+Categories=Development;
+X-Omarchy-Dock-Click=new

@@ -1,0 +1,83 @@
+#!/bin/bash
+# Two Claude desktop apps side by side: PE (personal) and WO (work).
+#
+#   claude-profile pe|wo [URL]   start that Claude, or focus it if it is running
+#   claude-profile link [URL]    pass a claude:// link (sign-in, for one) to the Claude
+#                                window used last; PE when none is open or no link is given
+#   claude-profile which         print the one `link` would pick
+#
+# PE keeps the app's normal folders (~/.config/Claude, ~/.claude). WO has its own
+# (~/.config/Claude-Work, ~/.claude_work).
+set -euo pipefail
+
+WO_DATA="$HOME/.config/Claude-Work"
+
+# Open Claude windows, last used first: "<pe|wo> <window address>" per line.
+windows() {
+  local pid addr
+  hyprctl clients -j 2>/dev/null |
+    jq -r '[.[] | select(.class == "com.anthropic.Claude" and .focusHistoryID >= 0)]
+           | sort_by(.focusHistoryID)[] | "\(.pid) \(.address)"' |
+    while read -r pid addr; do
+      # Electron rewrites its command line with spaces between the arguments.
+      if tr '\0' ' ' 2>/dev/null <"/proc/$pid/cmdline" | grep -qF -- "--user-data-dir=$WO_DATA "; then
+        echo "wo $addr"
+      else
+        echo "pe $addr"
+      fi
+    done
+}
+
+last_used() {
+  local who
+  who=$(windows | awk 'NR == 1 { print $1 }') || true
+  echo "${who:-pe}"
+}
+
+# A running Claude can't raise its own window under Hyprland, so do it here.
+focus() {
+  local addr
+  addr=$(windows | awk -v w="$1" '$1 == w && !n++ { print $2 }') || true
+  [[ -n $addr ]] || return 0
+  hyprctl dispatch "hl.dsp.focus({window=\"address:$addr\"})" >/dev/null 2>&1 || true
+}
+
+# Cowork's helper listens on a fixed name in XDG_RUNTIME_DIR, and a second helper takes the
+# socket from the first. So WO gets a runtime folder of its own, with links to everything
+# in the real one (Wayland, sound, D-Bus) except Claude's own sockets.
+wo_runtime() {
+  local real="${XDG_RUNTIME_DIR:-/run/user/$UID}" dir entry
+  [[ $real == */claude-wo ]] && real="${real%/claude-wo}"
+  dir="$real/claude-wo"
+  mkdir -p -m 700 "$dir"
+  find "$dir" -maxdepth 1 -xtype l -delete
+  for entry in "$real"/* "$real"/.[!.]*; do
+    [[ -e $entry ]] || continue
+    case "${entry##*/}" in claude-* | ccd-*) continue ;; esac
+    [[ -e $dir/${entry##*/} ]] || ln -s "$entry" "$dir/"
+  done
+  echo "$dir"
+}
+
+who="${1:-}"
+[[ $# -gt 0 ]] && shift
+if [[ $who == link ]]; then
+  if [[ -n ${1:-} ]]; then who=$(last_used); else who=pe; fi
+fi
+
+[[ $who == pe || $who == wo ]] && focus "$who"
+
+case "$who" in
+  pe)
+    unset CLAUDE_CONFIG_DIR
+    exec claude-desktop "$@"
+    ;;
+  wo)
+    mkdir -p -m 700 "$WO_DATA"
+    XDG_RUNTIME_DIR=$(wo_runtime)
+    export XDG_RUNTIME_DIR CLAUDE_CONFIG_DIR="$HOME/.claude_work"
+    exec claude-desktop --user-data-dir="$WO_DATA" "$@"
+    ;;
+  which) last_used ;;
+  *) sed -n '2,11s/^# \{0,1\}//p' "$0"; exit 2 ;;
+esac

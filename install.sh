@@ -29,6 +29,10 @@ link applications/rmdesk.desktop                ~/.local/share/applications/rmde
 link applications/nodeterm.desktop              ~/.local/share/applications/nodeterm.desktop
 link applications/opencode.desktop              ~/.local/share/applications/opencode.desktop
 link applications/RQuickShare.desktop           ~/.local/share/applications/RQuickShare.desktop
+link applications/com.anthropic.Claude.desktop  ~/.local/share/applications/com.anthropic.Claude.desktop
+link applications/claude-wo.desktop             ~/.local/share/applications/claude-wo.desktop
+link applications/omarchy-agent-claude.desktop  ~/.local/share/applications/omarchy-agent-claude.desktop
+link applications/claude-code-wo.desktop        ~/.local/share/applications/claude-code-wo.desktop
 link autostart/RQuickShare.desktop              ~/.config/autostart/RQuickShare.desktop
 link icons/rmdesk.svg                           ~/.local/share/icons/hicolor/scalable/apps/rmdesk.svg
 link icons/hicolor/256x256/apps/nodeterm.png    ~/.local/share/icons/hicolor/256x256/apps/nodeterm.png
@@ -65,6 +69,7 @@ link omarchy/plugins/abu.wallpaper-fade      ~/.config/omarchy/plugins/abu.wallp
 link omarchy/plugins/abu.printjobs           ~/.config/omarchy/plugins/abu.printjobs
 link omarchy/plugins/abu.telegram-away      ~/.config/omarchy/plugins/abu.telegram-away
 link omarchy/plugins/abu.t3-orch            ~/.config/omarchy/plugins/abu.t3-orch
+link omarchy/plugins/abu.needs-you         ~/.config/omarchy/plugins/abu.needs-you
 link omarchy/plugins/abu.git-unmerged       ~/.config/omarchy/plugins/abu.git-unmerged
 # Telegram: Claude's Stop hook, its formatter and the reply listener. Credentials stay in ~/.config/telegram-notify.env.
 link claude/hooks/telegram-notify.sh            ~/.claude/hooks/telegram-notify.sh
@@ -87,6 +92,7 @@ link fastfetch/config.jsonc                    ~/.config/fastfetch/config.jsonc
 link bin/fetch                                ~/.local/bin/fetch
 link bin/fetch                                ~/.local/bin/neofetch
 link bin/crown                                ~/.local/bin/crown
+link bin/needs-you                            ~/.local/bin/needs-you
 link bin/downloads-host                       ~/.local/bin/downloads-host
 link bin/t3-window                            ~/.local/bin/t3-window
 link bin/telegram-away                        ~/.local/bin/telegram-away
