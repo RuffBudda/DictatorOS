@@ -388,7 +388,8 @@ Item {
           width: Math.max(1, Math.min(Commons.Style.space(680), surface.width - 4 * inset))
           height: barHeight + (root.answer ? answerBox.height + inset : list.height > 0 ? list.height + inset : 0)
           anchors.horizontalCenter: parent.horizontalCenter
-          y: Math.min(Math.round(surface.height * 0.22), Math.max(0, surface.height - barHeight))
+          // The search bar sits in the middle of the screen; results open below it.
+          y: Math.max(0, Math.round((surface.height - barHeight) / 2))
           radius: Math.max(Commons.Style.cornerRadius, Commons.Style.space(14))
           color: Commons.Color.menu.background
           borderSpec: Commons.Border.surfaceSpec("menu", "border", Commons.Color.menu.border,
