@@ -34,6 +34,8 @@ link icons/rmdesk.svg                           ~/.local/share/icons/hicolor/sca
 link icons/hicolor/256x256/apps/nodeterm.png    ~/.local/share/icons/hicolor/256x256/apps/nodeterm.png
 link icons/hicolor/256x256/apps/opencode.png    ~/.local/share/icons/hicolor/256x256/apps/opencode.png
 link hypr/xdph.conf                            ~/.config/hypr/xdph.conf
+# Command-line tools kept by mise. Not named config.toml here: mise would read it as a project config.
+link mise/global.toml                          ~/.config/mise/config.toml
 # Outfit for the bar, menus and notifications; Geist Mono for terminals (both installed by apps.sh).
 link fontconfig/60-dictatoros-fonts.conf       ~/.config/fontconfig/conf.d/60-dictatoros-fonts.conf
 if [[ $(fc-list "GeistMono Nerd Font") ]]; then

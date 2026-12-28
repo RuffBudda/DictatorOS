@@ -211,6 +211,7 @@ configuration again.
 - `omarchy/shell.json`, `omarchy/plugins/abu.*`, `omarchy/themes/red`, `omarchy/hooks/…`, `omarchy/branding/…` → `~/.config/omarchy/`
 - `applications/*.desktop` → `~/.local/share/applications/`
 - `autostart/RQuickShare.desktop` → `~/.config/autostart/` (starts Quickshare at login)
+- `mise/global.toml` → `~/.config/mise/config.toml` (Claude Code, gh, Node and OpenCode; `mise install` fetches them).
 - `fastfetch/config.jsonc` → `~/.config/fastfetch/`. `bin/fetch` → `~/.local/bin/fetch` and `~/.local/bin/neofetch`. `bin/crown` → `~/.local/bin/crown`.
 
 It also changes `~/.config/chromium-flags.conf`. It sets vertical tabs and the
@@ -999,6 +1000,7 @@ obsidian/vault-ask/  "Ask the Vault" Obsidian plugin (local AI over your notes)
 desktop-mcp/         MCP server: agent desktops, agent cursors, credential protection
 chromium/            red-wave new tab page and the Outlook recolour (Chromium extensions)
 docs/                README images (`make-crown-images` draws every crown picture)
+mise/                command-line tools kept by mise
 fastfetch/           fastfetch config and the DictatorOS crown logo
 hypr/                Hyprland config: bindings, desktops, tiling, monitors, displays, input, look and feel
 icons/               app icons
