@@ -27,12 +27,6 @@
           "id": "abu.alarm"
         },
         {
-          "id": "abu.optimizer"
-        },
-        {
-          "id": "abu.stickynotes"
-        },
-        {
           "id": "abu.agent-desk"
         },
         {
@@ -45,6 +39,12 @@
       "left": [
         {
           "id": "abu.workspaces"
+        },
+        {
+          "id": "abu.stickynotes"
+        },
+        {
+          "id": "abu.optimizer"
         }
       ],
       "right": [

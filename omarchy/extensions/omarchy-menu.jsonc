@@ -38,6 +38,11 @@
   "learn.omarchy": {"icon":"󰂺","iconFont":"","label":"Manual","aliases":["omarchy manual"]},
   "update.omarchy": {"icon":"󰚰","iconFont":"","label":"System","aliases":["omarchy update"]},
 
+  // DictatorOS: Super+Space finds Omarchy's passwordless sudo switch. It asks how
+  // long to stay on; run it again to turn it off. It sits under System because the
+  // block below hides all of Setup.
+  "system.passwordless-sudo": {"icon":"󰟵","iconFont":"","label":"Passwordless Sudo","aliases":["sudo","nopasswd","root"],"action":"omarchy-launch-floating-terminal-with-presentation omarchy-sudo-passwordless"},
+
   // BEGIN install suggestions (bin/menu-hide-installs writes this block)
   "install.ai": {"when":"false"},
   "install.ai.cli": {"when":"false"},
