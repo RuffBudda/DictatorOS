@@ -189,6 +189,12 @@ sp=$(ls -dt ~/.claude/plugins/synced/*/*/skills/brainstorming 2>/dev/null | head
 [[ -n $sp ]] && share_skills "$(dirname "$sp")"
 if command -v omakit >/dev/null && [[ ! -e $SKILLS/omakit ]]; then omakit skill install >/dev/null; fi
 [[ -d $SKILLS/omakit && -d ~/.claude ]] && mkdir -p ~/.claude/skills && ln -sfn "$SKILLS/omakit" ~/.claude/skills/omakit
+# Private agent rules (Claude, Codex, OpenCode). Skipped without access to the repo.
+RULES=~/Projects/agent-rules
+if [[ ! -d $RULES ]] && command -v gh >/dev/null && gh repo view RuffBudda/agent-rules >/dev/null 2>&1; then
+  mkdir -p ~/Projects && gh repo clone RuffBudda/agent-rules "$RULES" || echo "agent rules: download failed, skipped"
+fi
+[[ -x $RULES/install.sh ]] && { "$RULES/install.sh" || echo "agent rules: install failed, skipped"; }
 # Grok reads ~/.agents/skills itself; the others get one link for each skill.
 for agent_dir in ~/.codex ~/.cursor ~/.config/opencode ~/.gemini; do
   [[ -d $agent_dir ]] || continue
