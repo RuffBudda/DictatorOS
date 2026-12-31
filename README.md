@@ -485,17 +485,22 @@ Super+Alt+Space.
   There is no sound. An alarm does not repeat.
 - **Optimizer** (`abu.optimizer`): Shows the memory use and the processes. You can free the
   file caches and stop processes. System processes are protected.
-- **Print jobs** (`abu.printjobs`):
+- **Print jobs** ([omarchy-print-jobs](https://github.com/RuffBudda/omarchy-print-jobs), its
+  own repo; `install.sh` links it from `~/Projects/omarchy-print-jobs`):
   - When CUPS has jobs in its queue, a printer icon shows in the bar. The widget examines
-    the queue every 2 s. The icon goes away when the jobs are complete.
+    the queue every 5 s. The icon goes away when the jobs are complete.
   - Click the icon to open the print queue panel. It shows the name, printer, state, size and
     age of each job.
   - Each job has a progress bar. If the printer driver reports pages, the bar shows, for
     example, "Page 3 of 5 · 40%". If not, the bar moves and shows the status of the printer,
     for example "Sending data to printer".
-  - Each job has pause/resume and cancel. "cancel all" asks two times.
+  - Each of your jobs has pause/resume and cancel. "cancel all" asks two times and cancels
+    only your jobs.
   - The panel also shows the status of each printer (Ready, Printing, or Stopped with the
-    reason). It has a ⚙ button for the printer settings.
+    reason). A stopped printer has a resume button. It has a ⚙ button for the printer
+    settings.
+  - When a job or a printer stops, the icon changes to the urgent colour. You get a
+    notification when your job prints, fails or stops.
   - Right-click the icon to go directly to the printer settings.
 - **Downloads** (`abu.downloads`):
   - Chromium web apps (Outlook, SharePoint, Teams) have no toolbar. Thus they have no
@@ -512,7 +517,7 @@ Super+Alt+Space.
   It shows the usage and the limits of your AI coding subscriptions.
   `bin/agents-panel-clone` makes the copy from Omarchy's panel and changes one line.
   `install.sh` makes the copy again after each Omarchy update.
-- **Print jobs** (`abu.printjobs`): The icon asks for the queue only while the print
+- **Print jobs** (`io.github.ruffbudda.print-jobs`): The icon asks for the queue only while the print
   service runs. Omarchy 4.6 starts the print service when it is necessary.
 
 ### T3 Code threads side by side
