@@ -44,7 +44,7 @@
           "id": "abu.workspaces"
         },
         {
-          "id": "abu.stickynotes"
+          "id": "io.github.ruffbudda.sticky-notes"
         },
         {
           "id": "abu.optimizer"
@@ -145,7 +145,7 @@
       "id": "abu.openvpn"
     },
     {
-      "id": "abu.stickynotes"
+      "id": "io.github.ruffbudda.sticky-notes"
     },
     {
       "id": "abu.github-graph"

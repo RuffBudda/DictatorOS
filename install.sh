@@ -64,7 +64,7 @@ link omarchy/plugins/abu.clock               ~/.config/omarchy/plugins/abu.clock
 link omarchy/plugins/abu.lock                ~/.config/omarchy/plugins/abu.lock
 link omarchy/plugins/abu.github-graph        ~/.config/omarchy/plugins/abu.github-graph
 link omarchy/plugins/abu.openvpn             ~/.config/omarchy/plugins/abu.openvpn
-link omarchy/plugins/abu.stickynotes         ~/.config/omarchy/plugins/abu.stickynotes
+[[ -d ~/Projects/omarchy-sticky-notes ]] && ln -sfn ~/Projects/omarchy-sticky-notes ~/.config/omarchy/plugins/io.github.ruffbudda.sticky-notes  # sticky notes run from their own repo
 link omarchy/plugins/abu.wallpaper-fade      ~/.config/omarchy/plugins/abu.wallpaper-fade
 link omarchy/plugins/abu.printjobs           ~/.config/omarchy/plugins/abu.printjobs
 link omarchy/plugins/abu.telegram-away      ~/.config/omarchy/plugins/abu.telegram-away
