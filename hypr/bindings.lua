@@ -226,7 +226,7 @@ o.bind("SUPER + V", "Clipboard history", { panel = "omarchy.clipboard" })
 
 -- ── Spotlight ───────────────────────────────────────────────────────────
 -- Was: Omarchy menu, which moves to SUPER+ALT+SPACE (was: Apps, which
--- Spotlight finds). Panel: ~/dotfiles/omarchy/plugins/abu.spotlight
+-- Spotlight finds). Panel: ~/Projects/omarchy-spotlight (io.github.ruffbudda.spotlight)
 o.rebind("SUPER + SPACE", "Spotlight", "omarchy-shell -q spotlight toggle")
 o.rebind("SUPER + ALT + SPACE", "Omarchy menu", { menu = "root" })
 

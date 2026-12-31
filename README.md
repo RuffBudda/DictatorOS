@@ -359,7 +359,7 @@ full list, run `omarchy menu keybindings --print`.
 
 ### Spotlight
 
-Push **Super+Space** and type (`omarchy/plugins/abu.spotlight`). The bar shows apps first, then
+Push **Super+Space** and type ([omarchy-spotlight](https://github.com/RuffBudda/omarchy-spotlight), its own repo; `install.sh` links it from `~/Projects/omarchy-spotlight`). The bar shows apps first, then
 settings from the Appearance, Setup, System and Update menus. For the full Omarchy menu, push
 Super+Alt+Space.
 
@@ -376,8 +376,8 @@ Super+Alt+Space.
     be wrong.
 - **Search Google**: Opens the search in the browser.
 - **Weather**: Type `weather` or `weather in Abu Dhabi`. The data comes from
-  [Open-Meteo](https://open-meteo.com). To change the default city, set `homeCity` in
-  `Spotlight.qml`.
+  [Open-Meteo](https://open-meteo.com). A bare `weather` uses the city of Omarchy's weather
+  setting: `omarchy-weather-location --set Dubai`.
 - **Privacy**: Spotlight sends nothing while you type. When you push Enter, the question goes
   to Claude, the search to Google, or the city to Open-Meteo. Each question to Claude uses a
   part of the allowance of your Claude plan.

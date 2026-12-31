@@ -56,7 +56,7 @@ link omarchy/hooks/post-update.d/dotfiles-check.hook ~/.config/omarchy/hooks/pos
 link omarchy/plugins/abu.notifications         ~/.config/omarchy/plugins/abu.notifications
 link omarchy/plugins/abu.alttab              ~/.config/omarchy/plugins/abu.alttab
 link omarchy/plugins/abu.taskview            ~/.config/omarchy/plugins/abu.taskview
-link omarchy/plugins/abu.spotlight           ~/.config/omarchy/plugins/abu.spotlight
+[[ -d ~/Projects/omarchy-spotlight ]] && ln -sfn ~/Projects/omarchy-spotlight ~/.config/omarchy/plugins/io.github.ruffbudda.spotlight  # Spotlight runs from its own repo
 link omarchy/plugins/abu.desktop-osd         ~/.config/omarchy/plugins/abu.desktop-osd
 link omarchy/plugins/abu.workspaces          ~/.config/omarchy/plugins/abu.workspaces
 link omarchy/plugins/abu.tray                ~/.config/omarchy/plugins/abu.tray
