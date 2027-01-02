@@ -388,7 +388,8 @@ Super+Alt+Space.
   switches the focused screen. When you disconnect a monitor, its workspaces join the laptop's,
   and they go back when you connect it again.
 - **A second screen duplicates by default** (`hypr/monitors.lua`). SUPER+P picks Extend,
-  Second screen only or PC screen only; the choice lasts until that screen is unplugged.
+  Second screen only or PC screen only. The choice stays until you disconnect that screen
+  or restart the computer.
 - **Tiling only** (`hypr/tiling.lua`). The windows that Omarchy floats by default tile.
   File pickers and save dialogs continue to float. This includes the dialogs that Folio draws.
 - **The mouse thumb button** (below the thumb rest on an MX Master 3S) goes to the next
@@ -710,6 +711,22 @@ widgets are below it.
   settings come back after 15 seconds. **Display settings…** opens nwg-displays, which writes
   `hypr/displays.lua`. The old script `bin/display-mode` stays as a backup. To use it again,
   change the Super+P binding in `hypr/bindings.lua`.
+  - **How a mode is applied.** Hyprland 0.57 can end a mirror only with a config reload. A
+    live rule hides the screen from apps until you disconnect it. So the plugin writes the
+    layout to `$XDG_RUNTIME_DIR/display-switcher/layout.lua` and runs `hyprctl reload`.
+  - `hypr/monitors.lua` loads `layout.lua` first. The file applies only while the same
+    screens are connected, and then `monitors.lua` does not use `display-mode.lua` (the old
+    script's file) or the default Duplicate rule. If the file does not apply, the old
+    behaviour stays.
+  - After **PC screen only** or **Second screen only**, the file stops to apply after 2
+    minutes if you do not keep the change.
+  - The file is in `$XDG_RUNTIME_DIR`, so it goes away when you restart the computer. The
+    clamshell override (`omarchy-overrides/bin/omarchy-hyprland-monitor-clamshell`) removes
+    it when no external screen is connected, as it does for `display-mode.lua`.
+  - **Screen positions:** the Omarchy display panel saves a position for each monitor
+    (`~/.local/state/omarchy/monitors/settings`). Omarchy applies these positions after
+    `monitors.lua`, so they win over `layout.lua`. To move the laptop screen to the other
+    side, move it in the display panel.
 - **Super+N** casts through the background service of GNOME Network Displays. The menu has
   the same style. **Super+P → Cast to a wireless display…** also casts, as Win+P does in
   Windows.
