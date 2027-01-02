@@ -106,7 +106,7 @@ Panel {
     bar: root.bar
     text: root.halted && root.agents.length === 0 ? "󰓛  stopped"
           : root.needsYou
-          ? "󰂞  " + (root.needy.length === 1 ? root.clip(root.needy[0].label, 20) + " needs you" : root.needy.length + " agents need you")
+          ? "󰂞   " + (root.needy.length === 1 ? root.clip(root.needy[0].label, 20) + " needs you" : root.needy.length + " agents need you")
           : "󰍹   " + root.agents.length
     labelVisible: true
     active: root.needsYou || root.halted

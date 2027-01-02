@@ -23,7 +23,7 @@ BarWidget {
     id: button
     anchors.fill: parent
     bar: root.bar
-    text: !root.waiting ? "" : "\u{F009E}  " + (root.items.length === 1
+    text: !root.waiting ? "" : "\u{F009E}   " + (root.items.length === 1
       ? strings.t("pill.one").arg(root.items[0].label)
       : strings.t("pill.many").arg(Commons.I18n.formatNumber(root.items.length)))
     active: root.waiting
