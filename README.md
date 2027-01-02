@@ -480,9 +480,11 @@ Super+Alt+Space.
     app does. It downloads your profile from OpenVPN Access Server.
   - You can also type the details manually (`bin/vpn-signin`, `bin/vpn-new`).
 - **Sticky notes** (`abu.stickynotes`, Super+M): A bento board of notes in a bar panel.
-- **Silent alarm** (`abu.alarm`): Click the alarm icon near the clock to add an alarm with a
-  note. When the time comes, all screens become red until you dismiss or snooze it (5 minutes).
-  There is no sound. An alarm does not repeat.
+- **Alarm** ([omarchy-alarm](https://github.com/RuffBudda/omarchy-alarm), its own repo;
+  `install.sh` links it from `~/Projects/omarchy-alarm`): Click the alarm icon near the clock to
+  add an alarm with a name. An alarm can repeat on days of the week. When the time comes, all
+  screens become red until you dismiss or snooze it. The alarm can also ring before the meetings
+  in your calendar: it reads an `.ics` link, with no sign-in. Sound and notifications are optional.
 - **Optimizer** (`abu.optimizer`): Shows the memory use and the processes. You can free the
   file caches and stop processes. System processes are protected.
 - **Print jobs** ([omarchy-print-jobs](https://github.com/RuffBudda/omarchy-print-jobs), its

@@ -87,7 +87,7 @@ rm -f ~/.local/share/applications/omarchy-agent-opencode.desktop ~/.local/share/
 link omarchy/plugins/abu.downloads           ~/.config/omarchy/plugins/abu.downloads
 link omarchy/plugins/abu.optimizer            ~/.config/omarchy/plugins/abu.optimizer
 link omarchy/plugins/abu.agent-desk           ~/.config/omarchy/plugins/abu.agent-desk
-link omarchy/plugins/abu.alarm                ~/.config/omarchy/plugins/abu.alarm
+[[ -d ~/Projects/omarchy-alarm ]] && ln -sfn ~/Projects/omarchy-alarm ~/.config/omarchy/plugins/io.github.ruffbudda.alarm  # the alarm runs from its own repo
 link omarchy/themes/red                      ~/.config/omarchy/themes/red
 link fastfetch/config.jsonc                    ~/.config/fastfetch/config.jsonc
 link bin/fetch                                ~/.local/bin/fetch

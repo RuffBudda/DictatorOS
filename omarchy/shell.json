@@ -24,7 +24,7 @@
       ],
       "centerEnd": [
         {
-          "id": "abu.alarm"
+          "id": "io.github.ruffbudda.alarm"
         },
         {
           "id": "abu.needs-you"
@@ -163,7 +163,7 @@
       "id": "abu.wallpaper-fade"
     },
     {
-      "id": "abu.alarm"
+      "id": "io.github.ruffbudda.alarm"
     }
   ],
   "version": 1
