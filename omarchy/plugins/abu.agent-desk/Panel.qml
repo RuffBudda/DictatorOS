@@ -104,7 +104,7 @@ Panel {
     id: barButton
     anchors.fill: parent
     bar: root.bar
-    text: root.halted && root.agents.length === 0 ? "󰓛  stopped"
+    text: root.halted && root.agents.length === 0 ? "󰓛 stopped"
           : root.needsYou
           ? "󰂞   " + (root.needy.length === 1 ? root.clip(root.needy[0].label, 20) + " needs you" : root.needy.length + " agents need you")
           : "󰍹   " + root.agents.length
