@@ -4,5 +4,6 @@
 [tools]
 claude = "latest"
 gh = "latest"
+java = "21"
 node = "26.13.0"
 "npm:@opencode/cli" = { version = "latest", allow_builds = ["@opencode/cli"] }
