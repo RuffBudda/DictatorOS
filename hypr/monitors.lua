@@ -54,11 +54,26 @@ if df then
   dofile(displays)
 end
 
--- SUPER+P display mode override (written by ~/dotfiles/bin/display-mode,
--- lives in $XDG_RUNTIME_DIR so it resets on reboot).
-local display_mode = (os.getenv("XDG_RUNTIME_DIR") or "") .. "/display-mode.lua"
+-- SUPER+P layout from the Display Switcher plugin. Hyprland 0.57 can end a
+-- mirror only with a reload, so the plugin writes its layout to this file and
+-- reloads. The file applies only while the same screens are connected, and
+-- returns true when it did. It lives in $XDG_RUNTIME_DIR, so it resets on reboot.
+local runtime = os.getenv("XDG_RUNTIME_DIR") or ""
+local switcher = runtime .. "/display-switcher/layout.lua"
+local switched = false
+local sf = io.open(switcher, "r")
+if sf then
+  sf:close()
+  local ok, applied = pcall(dofile, switcher)
+  switched = ok and applied == true
+end
+
+-- The old SUPER+P override (written by ~/dotfiles/bin/display-mode, the backup).
+local display_mode = runtime .. "/display-mode.lua"
 local f = io.open(display_mode, "r")
-if f then
+if switched then
+  if f then f:close() end
+elseif f then
   f:close()
   dofile(display_mode)
 else

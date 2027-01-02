@@ -11,12 +11,14 @@
 #    left" recovery, which only moves every workspace onto a panel nobody can
 #    see. Opening the lid runs this again with the lid open, and Omarchy's
 #    recovery takes over then.
-# 2. "Second screen only" (SUPER+P, ~/dotfiles/bin/display-mode): that mode
+# 2. "Second screen only" (SUPER+P: the Display Switcher plugin, or the old
+#    ~/dotfiles/bin/display-mode): that mode
 #    lets the panel come on while no external screen is connected. When the
 #    screen comes back, reload so the mode turns the panel off again, and put
 #    the pointer back on a screen that exists.
 
 mode_file="${XDG_RUNTIME_DIR:-/run/user/$UID}/display-mode.lua"
+switcher_file="${XDG_RUNTIME_DIR:-/run/user/$UID}/display-switcher/layout.lua"
 
 if omarchy-hw-laptop-closed && ! omarchy-hw-external-monitors; then
   exit 0
@@ -27,8 +29,8 @@ fi
 #    starts from the default in hypr/monitors.lua (duplicate). The reload also
 #    switches the panel back on after "Second screen only", using the real
 #    layout rather than Omarchy's guessed position and scale.
-if [[ -e $mode_file ]] && ! omarchy-hw-external-monitors; then
-  rm -f "$mode_file"
+if [[ -e $mode_file || -e $switcher_file ]] && ! omarchy-hw-external-monitors; then
+  rm -f "$mode_file" "$switcher_file"
   omarchy-restart-hyprctl
   exit 0
 fi
@@ -36,7 +38,7 @@ fi
 "${OMARCHY_PATH:-/usr/share/omarchy}/bin/omarchy-hyprland-monitor-clamshell" "$@"
 status=$?
 
-internal=$(sed -n 's/^-- display-mode: second-screen-only \([A-Za-z0-9._-]*\)$/\1/p' "$mode_file" 2>/dev/null | head -1)
+internal=$(sed -n 's/^-- display-mode: second-screen-only \([A-Za-z0-9._-]*\)$/\1/p' "$mode_file" "$switcher_file" 2>/dev/null | head -1)
 
 if [[ -n $internal ]] &&
   omarchy-hw-external-monitors &&
