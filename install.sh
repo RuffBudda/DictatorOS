@@ -67,6 +67,7 @@ link omarchy/plugins/abu.openvpn             ~/.config/omarchy/plugins/abu.openv
 [[ -d ~/Projects/omarchy-sticky-notes ]] && ln -sfn ~/Projects/omarchy-sticky-notes ~/.config/omarchy/plugins/io.github.ruffbudda.sticky-notes  # sticky notes run from their own repo
 link omarchy/plugins/abu.wallpaper-fade      ~/.config/omarchy/plugins/abu.wallpaper-fade
 [[ -d ~/Projects/omarchy-print-jobs ]] && ln -sfn ~/Projects/omarchy-print-jobs ~/.config/omarchy/plugins/io.github.ruffbudda.print-jobs  # print jobs run from their own repo
+[[ -d ~/Projects/omarchy-display-switcher ]] && ln -sfn ~/Projects/omarchy-display-switcher ~/.config/omarchy/plugins/io.github.ruffbudda.display-switcher  # Super+P display switcher runs from its own repo
 link omarchy/plugins/abu.telegram-away      ~/.config/omarchy/plugins/abu.telegram-away
 link omarchy/plugins/abu.t3-orch            ~/.config/omarchy/plugins/abu.t3-orch
 link omarchy/plugins/abu.needs-you         ~/.config/omarchy/plugins/abu.needs-you

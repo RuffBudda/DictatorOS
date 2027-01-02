@@ -346,7 +346,7 @@ full list, run `omarchy menu keybindings --print`.
 | **Super+Shift+C** | Pick a colour from the screen. The HEX value goes to the clipboard. A notification shows HEX, RGB and HSL. |
 | **Ctrl+Shift+Esc** | Open the Task Manager (Mission Center). Super+Shift+T opens btop. |
 | **Super+Shift+S** | Take a screenshot of an area |
-| **Super+P** | Open the project menu: PC screen only / Duplicate / Extend / Second screen only / Cast to a wireless display… / Display settings… |
+| **Super+P** | Open the Display Switcher: PC screen only / Duplicate / Extend / Second screen only / Cast to a wireless display… / Display settings… |
 | **Super+N** | Cast to a wireless display (Miracast / Chromecast) |
 | **Super+B** | Hide or show the top bar (it shows by default) |
 | **Super+M** | Open the sticky notes panel |
@@ -701,8 +701,13 @@ widgets are below it.
 
 ### Displays, casting and screen sharing
 
-- **Super+P** opens the project menu. **Display settings…** opens nwg-displays, which writes
-  `hypr/displays.lua`.
+- **Super+P** opens the Display Switcher
+  ([omarchy-display-switcher](https://github.com/RuffBudda/omarchy-display-switcher), its own
+  repo; `install.sh` links it from `~/Projects/omarchy-display-switcher`). After **PC screen
+  only** or **Second screen only**, push Enter to keep the change. Otherwise the previous
+  settings come back after 15 seconds. **Display settings…** opens nwg-displays, which writes
+  `hypr/displays.lua`. The old script `bin/display-mode` stays as a backup. To use it again,
+  change the Super+P binding in `hypr/bindings.lua`.
 - **Super+N** casts through the background service of GNOME Network Displays. The menu has
   the same style. **Super+P → Cast to a wireless display…** also casts, as Win+P does in
   Windows.

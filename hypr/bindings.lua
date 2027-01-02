@@ -276,9 +276,11 @@ hl.unbind("SUPER + CTRL + ALT + C")
 o.bind("SUPER + CTRL + ALT + C", "Screenshot", "omasnap")
 
 -- ── Project / display mode (Windows: Win+P) ─────────────────────────────
--- Was: Pseudo window.
+-- Was: Pseudo window. The Display Switcher plugin (~/Projects/omarchy-display-switcher)
+-- draws the menu. bin/display-mode is the old script; it stays as a backup:
+-- o.bind("SUPER + P", "Display mode", bin .. "display-mode")
 hl.unbind("SUPER + P")
-o.bind("SUPER + P", "Display mode", bin .. "display-mode")
+o.bind("SUPER + P", "Display Switcher", "omarchy-shell -q display-switcher toggle")
 
 -- ── SUPER + T: disabled ─────────────────────────────────────────────────
 -- Was: Toggle window floating/tiling.
